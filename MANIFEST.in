@@ -1,0 +1,6 @@
+include README.md
+include instructions.md
+include setup.cfg
+recursive-include docs *.md *.json
+prune reference
+prune captures/private

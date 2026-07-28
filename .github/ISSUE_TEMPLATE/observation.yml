@@ -1,0 +1,33 @@
+name: Undocumented-field observation
+description: Record sanitized evidence about a CoreWLAN value or Apple output tag
+title: "[observation] "
+labels: ["observation"]
+body:
+  - type: markdown
+    attributes:
+      value: "Do not upload unsanitized SSIDs, BSSIDs, locations, or private captures."
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: macOS build, hardware, Python, PyObjC, interface, command path
+    validations:
+      required: true
+  - type: textarea
+    id: controlled_change
+    attributes:
+      label: Controlled change
+    validations:
+      required: true
+  - type: textarea
+    id: raw_values
+    attributes:
+      label: Raw values and reference output
+    validations:
+      required: true
+  - type: textarea
+    id: hypothesis
+    attributes:
+      label: Hypothesis and confidence
+    validations:
+      required: true

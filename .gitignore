@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+.eggs/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Environments and tooling
+.venv/
+.python-version.local
+.vscode/settings.local.json
+
+# Builds
+build/
+dist/
+wheelhouse/
+
+# Private reference material
+reference/*
+!reference/README.md
+captures/private/*
+!captures/private/.gitkeep
+
+# Local differential-test output
+captures/local/
+*.airport-capture.json
+*.airport-reference.txt
+
+# macOS
+.DS_Store

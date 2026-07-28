@@ -1,0 +1,62 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "airport-cli-replica"
+version = "0.1.0.dev0"
+description = "Clean-room CoreWLAN reimplementation of the historical macOS airport scan CLI"
+readme = "README.md"
+requires-python = ">=2.6"
+authors = [
+  { name = "TODO" },
+]
+keywords = ["macos", "wifi", "corewlan", "pyobjc", "airport"]
+classifiers = [
+  "Development Status :: 2 - Pre-Alpha",
+  "Environment :: Console",
+  "Operating System :: MacOS :: MacOS X",
+  "Programming Language :: Python",
+  "Programming Language :: Python :: 2",
+  "Programming Language :: Python :: 2.6",
+  "Programming Language :: Python :: 2.7",
+  "Programming Language :: Python :: 3",
+  "Topic :: System :: Networking",
+]
+dependencies = []
+
+[project.scripts]
+airport-repl = "airport_repl.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/TODO/airport-cli-replica"
+Issues = "https://github.com/TODO/airport-cli-replica/issues"
+
+[dependency-groups]
+dev = [
+  "build>=1.2",
+  "pytest>=8.3",
+  "ruff>=0.12",
+  "twine>=6.1",
+  "pyobjc-framework-CoreWLAN; sys_platform == 'darwin'",
+]
+
+[tool.uv]
+environments = ["sys_platform == 'darwin' or sys_platform == 'linux'"]
+default-groups = ["dev"]
+
+[tool.uv.dependency-groups]
+dev = { requires-python = ">=3.10" }
+
+[tool.pytest.ini_options]
+addopts = "-ra"
+testpaths = ["tests/unit"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 88
+src = ["src", "tests", "tools"]
+exclude = ["reference", "captures/private"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W"]

@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "note": "Synthetic example only; not an airport flag definition.",
+  "value": 13,
+  "width": 8,
+  "expected_labels": ["first", "second"],
+  "expected_unknown_bits": 8
+}
