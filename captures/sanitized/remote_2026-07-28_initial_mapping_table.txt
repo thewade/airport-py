@@ -1,0 +1,14 @@
+SSID                 A_RSSI  C_RSSI  A_CH     C_CH     A_SEC                  C_SEC                  MATCH      UNEXPLAINED
+NET_ALPHA            -26     -26     6        6        WPA2(PSK,SAE/AES/AES)  WPA2/WPA3 Personal     ssid_only  security internals remain undocume
+NET_BRAVO            -50     -50     124      124      WPA2(PSK,SAE/AES/AES)  WPA2/WPA3 Personal     ssid_only  security internals remain undocume
+NET_CHARLIE          -50     -50     153      153      WPA2(PSK/AES/AES)      WPA2 Personal          ssid_only  security internals remain undocume
+NET_DELTA            -72     -72     11       11       WPA2(PSK/AES/AES)      WPA2 Personal          ssid_only  security internals remain undocume
+NET_ECHO             -80     -82     140      140      WPA2(PSK,SAE/AES/AES)  WPA2/WPA3 Personal     ssid_only  security internals remain undocume
+NET_FOXTROT          -39     -36     11       11       WPA2(PSK/AES/AES)      WPA2 Personal          ssid_only  security internals remain undocume
+NET_GOLF             -58     -58     11       11       WPA2(PSK/AES/AES)      WPA2 Personal          ssid_only  security internals remain undocume
+NET_HOTEL            -65     -65     6        6        WPA2(PSK/AES/AES)      WPA2 Personal          ssid_only  security internals remain undocume
+NET_INDIA            -54     -66     1        44       WPA2(PSK/AES/AES)      WPA2 Personal          ssid_only  security internals remain undocume
+NET_JULIET           -73     -73     48,-1    48       WPA2(PSK,SAE/AES/AES)  WPA2/WPA3 Personal     ssid_only  security internals remain undocume
+NET_KILO             -47     -46     136      100      WPA2(PSK,SAE/AES/AES)  WPA2/WPA3 Personal     ssid_only  security internals remain undocume
+NET_LIMA             -74     -74     11       11       WPA2(PSK/AES/AES)      WPA2 Personal          ssid_only  security internals remain undocume
+NET_MIKE             -82     -82     9,-1     9        WPA2(PSK/AES/AES)      WPA2 Personal          ssid_only  security internals remain undocume

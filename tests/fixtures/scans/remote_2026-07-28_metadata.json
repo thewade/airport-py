@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "capture_id": "remote-2026-07-28T18:22:07Z",
+  "timestamp_utc": "2026-07-28T18:22:07Z",
+  "host": "wades-mbp",
+  "macos": {
+    "product_version": "10.15.8",
+    "build_version": "19H2036"
+  },
+  "python_versions": {
+    "apple_run": "3.8.2",
+    "configure_mac_run": "2.7.16"
+  },
+  "interface": "en0",
+  "apple_command": "/usr/local/bin/airport -s",
+  "sample_script": "/Users/wpenner/configure_mac_device.py --interface en0 --method get_available_networks",
+  "sample_script_version": "1.3.4",
+  "notes": [
+    "Apple and CoreWLAN captures were collected back-to-back over SSH.",
+    "CoreWLAN sample on Python 3 failed due to missing pyobjc-framework-corewlan.",
+    "CoreWLAN sample succeeded on Python 2.7 and reported null BSSID warning."
+  ],
+  "wifi_environment_change_notes": "No controlled RF changes recorded during capture window"
+}

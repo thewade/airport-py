@@ -1,6 +1,6 @@
 from __future__ import absolute_import
 
-from airport_repl.flags import CONFIRMED, TENTATIVE, decode_bitfield
+from airport_repl.flags import CONFIRMED, TENTATIVE, bit_observation, decode_bitfield
 
 
 def test_decode_preserves_unknown_bits_and_order():
@@ -21,3 +21,12 @@ def test_multi_bit_enum_rule_is_exact():
     ]
     assert decode_bitfield(0x01, rules, width=8).labels == ["mode-one"]
     assert decode_bitfield(0x02, rules, width=8).labels == ["mode-two"]
+
+
+def test_bit_observation_reports_hex_binary_and_residual_bits():
+    observed = bit_observation(0x0D, width=8, known_mask=0x07)
+    assert observed["hex"] == "0x0d"
+    assert observed["binary"] == "00001101"
+    assert observed["bits_set"] == [0, 2, 3]
+    assert observed["residual_bits"] == 0x08
+    assert observed["residual_bits_set"] == [3]

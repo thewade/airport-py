@@ -1,0 +1,5 @@
+                            SSID BSSID             RSSI CHANNEL HT CC SECURITY
+                   NET_ALPHA 00:11:22:33:44:55 -41  149      Y  US WPA3 Personal
+                    NET_BETA aa:bb:cc:dd:ee:ff -63  40       Y  US WPA2 Personal
+                   NET_GAMMA 66:77:88:99:aa:bb -74  48       Y  US WPA2/WPA3 Personal
+                  NET_HIDDEN                    -82  11       Y  US NONE

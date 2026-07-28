@@ -69,3 +69,74 @@ def decode_bitfield(value, rules, width=32, minimum_confidence=None):
 
 # Populate only from recorded observations. Do not guess values.
 SECURITY_RULES = []
+
+
+def bit_observation(value, width=32, known_mask=0):
+    """Return explicit bit-level details for reverse-engineering evidence."""
+    if value is None:
+        return {
+            "value": None,
+            "hex": None,
+            "binary": None,
+            "bits_set": [],
+            "known_mask": known_mask,
+            "known_mask_hex": _hex_width(known_mask, width),
+            "residual_bits": None,
+            "residual_hex": None,
+            "residual_bits_set": [],
+        }
+
+    try:
+        number = int(value)
+    except Exception:
+        return {
+            "value": value,
+            "hex": None,
+            "binary": None,
+            "bits_set": [],
+            "known_mask": known_mask,
+            "known_mask_hex": _hex_width(known_mask, width),
+            "residual_bits": None,
+            "residual_hex": None,
+            "residual_bits_set": [],
+        }
+
+    field_mask = (1 << width) - 1
+    masked_value = number & field_mask
+    residual = masked_value & (field_mask & (~known_mask))
+
+    return {
+        "value": number,
+        "hex": _hex_width(masked_value, width),
+        "binary": _binary_width(masked_value, width),
+        "bits_set": _bits_set(masked_value, width),
+        "known_mask": known_mask,
+        "known_mask_hex": _hex_width(known_mask, width),
+        "residual_bits": residual,
+        "residual_hex": _hex_width(residual, width),
+        "residual_bits_set": _bits_set(residual, width),
+    }
+
+
+def _bits_set(value, width):
+    bits = []
+    index = 0
+    while index < width:
+        if (value & (1 << index)) != 0:
+            bits.append(index)
+        index += 1
+    return bits
+
+
+def _binary_width(value, width):
+    text = bin(value)[2:]
+    if len(text) < width:
+        text = ("0" * (width - len(text))) + text
+    return text
+
+
+def _hex_width(value, width):
+    digits = width // 4
+    if (width % 4) != 0:
+        digits += 1
+    return "0x" + format(value, "0%dx" % digits)

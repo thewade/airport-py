@@ -8,7 +8,7 @@ from setuptools import find_packages, setup
 
 setup(
     name="airport-cli-replica",
-    version="0.1.0.dev0",
+    version="0.1.0.dev2",
     description=(
         "Clean-room CoreWLAN reimplementation of the historical macOS "
         "airport scan CLI"
@@ -19,8 +19,12 @@ setup(
     entry_points={
         "console_scripts": [
             "airport-repl=airport_repl.cli:main",
+            "airport-scan=airport_repl.cli:main",
         ],
     },
+    install_requires=[
+        "pyobjc-framework-CoreWLAN; sys_platform == 'darwin'",
+    ],
     python_requires=">=2.6",
     classifiers=[
         "Development Status :: 2 - Pre-Alpha",

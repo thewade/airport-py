@@ -56,3 +56,35 @@ def format_records(records, columns=None, include_header=True):
         lines.append(" ".join(parts).rstrip())
 
     return "\n".join(lines) + "\n"
+
+
+def format_security_debug(records):
+    lines = []
+    lines.append("SECURITY DEBUG")
+    lines.append(
+        "SSID                             BSSID             SECMODE TYPE  PHY  TYPE_HEX TYPE_BITS AIRPORT_LABEL"
+    )
+
+    for record in records:
+        raw = record.raw or {}
+        sec_mode = raw.get("security_mode")
+        sec_type = raw.get("security_type")
+        phy_mode = raw.get("phy_mode")
+        sec_type_bits = raw.get("security_type_bits") or {}
+        bits = sec_type_bits.get("bits_set") or []
+        bits_text = ",".join([str(item) for item in bits])
+        airport_label = raw.get("security_airport_label") or ""
+
+        line = "%-32s %-17s %7s %5s %4s %-8s %-10s %s" % (
+            _field_text(record, "ssid"),
+            _field_text(record, "bssid"),
+            "" if sec_mode is None else str(sec_mode),
+            "" if sec_type is None else str(sec_type),
+            "" if phy_mode is None else str(phy_mode),
+            sec_type_bits.get("hex") or "",
+            bits_text,
+            airport_label,
+        )
+        lines.append(line.rstrip())
+
+    return "\n".join(lines) + "\n"
