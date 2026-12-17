@@ -68,7 +68,26 @@ def decode_bitfield(value, rules, width=32, minimum_confidence=None):
 
 
 # Populate only from recorded observations. Do not guess values.
-SECURITY_RULES = []
+#
+# CWNetwork securityType (private selector) bits against CoreWLAN's own
+# description category, macOS 27.2.1 (OBS-0003). Diagnostic only: the
+# SECURITY column is built from the RSN/WPA elements, not from these bits.
+# Shape: (mask, expected, label, priority, confidence, evidence_id).
+SECURITY_TYPE_RULES = [
+    (0x0002, 0x0002, "open", 10, TENTATIVE, "OBS-0003"),
+    (0x0040, 0x0040, "wpa-personal", 20, TENTATIVE, "OBS-0003"),
+    (0x0080, 0x0080, "wpa2-personal", 30, TENTATIVE, "OBS-0003"),
+    (0x0400, 0x0400, "wpa-enterprise", 40, TENTATIVE, "OBS-0003"),
+    (0x0800, 0x0800, "wpa2-enterprise", 50, TENTATIVE, "OBS-0003"),
+    (0x1000, 0x1000, "wpa3-personal", 60, TENTATIVE, "OBS-0003"),
+]
+
+
+def rules_mask(rules):
+    mask = 0
+    for rule in rules:
+        mask |= rule[0]
+    return mask
 
 
 def bit_observation(value, width=32, known_mask=0):

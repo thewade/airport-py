@@ -10,9 +10,12 @@ probe -> parse -> match -> report
 system_airport -> subprocess compatibility helper
 capture -> corewlan (records_from_networks) -> model
 flags -> no platform dependencies
+corewlan -> interpret -> flags
 ```
 
 `capture.py` saves raw CWNetwork selector values as JSON and replays them as stand-in objects, so live scans and replays share `corewlan.records_from_networks`.
+
+`interpret.py` turns raw values (RSN/WPA suites, channel width) into Apple-style SECURITY and CHANNEL labels. It is pure Python, and every table entry cites an observation.
 
 CoreWLAN objects must not leak into formatting. Formatting must be testable on Linux without PyObjC.
 

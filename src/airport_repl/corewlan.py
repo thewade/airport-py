@@ -11,8 +11,39 @@ import re
 import sys
 import time
 
-from airport_repl.flags import bit_observation
+from airport_repl.compat import binary_type, text_type, to_text
+from airport_repl.flags import (
+    SECURITY_TYPE_RULES,
+    bit_observation,
+    decode_bitfield,
+    rules_mask,
+)
+from airport_repl.interpret import (
+    CHANNEL_WIDTH_MHZ,
+    channel_extension,
+    channel_label,
+    security_label,
+)
 from airport_repl.model import NetworkRecord
+
+
+# scanRecord keys kept in records and captures. scanRecord is a private
+# CWNetwork selector; everything else in it (raw IEs, BSSID, interworking
+# and country elements) can identify a network or place, so only these
+# non-identifying keys are ever copied. See OBS-0003 and OBS-0004.
+SCAN_RECORD_KEYS = (
+    "RSN_IE",
+    "WPA_IE",
+    "CAPABILITIES",
+    "CHANNEL",
+    "CHANNEL_FLAGS",
+    "PHY_MODE",
+)
+
+try:
+    _INTEGER_TYPES = (int, long)  # noqa: F821 - Python 2 only
+except NameError:
+    _INTEGER_TYPES = (int,)
 
 
 class CoreWLANUnavailable(RuntimeError):
@@ -86,50 +117,89 @@ def _network_security_text(network_obj):
     return None
 
 
-def _airport_security_label(security_type, security_mode, fallback_text):
-    """Best-effort Apple-style security label based on observed integer patterns."""
+def plain_value(value):
+    """Convert PyObjC values (NSDictionary, NSArray, NSNumber) to builtins."""
+    if value is None or isinstance(value, bool):
+        return value
+    if isinstance(value, _INTEGER_TYPES):
+        return int(value)
+    if isinstance(value, float):
+        return value
+    if isinstance(value, (text_type, binary_type)):
+        return to_text(value)
+    if hasattr(value, "keys"):
+        result = {}
+        for key in value.keys():
+            result[to_text(key)] = plain_value(value[key])
+        return result
+    if isinstance(value, (list, tuple)) or hasattr(value, "__iter__"):
+        return [plain_value(item) for item in value]
     try:
-        sec_type = int(security_type)
+        return int(value)
     except Exception:
-        sec_type = None
+        return to_text(value)
 
+
+def scan_record_subset(network_obj):
+    """Return the allowlisted scanRecord keys as builtins, or None."""
+    record = _call_maybe(network_obj, "scanRecord")
+    if record is None:
+        return None
+    subset = {}
+    for key in SCAN_RECORD_KEYS:
+        try:
+            value = record.get(key)
+        except Exception:
+            value = None
+        if value is not None:
+            subset[key] = plain_value(value)
+    return subset
+
+
+def _int_list(values):
+    result = []
+    for value in values or []:
+        try:
+            result.append(int(value))
+        except Exception:
+            pass
+    return result
+
+
+def _int_or_none(value):
+    if value is None:
+        return None
     try:
-        sec_mode = int(security_mode)
+        return int(value)
     except Exception:
-        sec_mode = None
+        return None
 
-    if sec_type is not None:
-        # OBS-0002: values containing bit 12 commonly align with
-        # WPA2(PSK,SAE/AES/AES) in airport output for transition-capable SSIDs.
-        if (sec_type & 0x1000) != 0:
-            return (
-                "WPA2(PSK,SAE/AES/AES)",
-                "supported",
-                "OBS-0002",
-            )
 
-        # OBS-0002: bit 7 commonly aligns with WPA2(PSK/AES/AES).
-        if (sec_type & 0x0080) != 0:
-            return (
-                "WPA2(PSK/AES/AES)",
-                "supported",
-                "OBS-0002",
-            )
+def _decode_security_type(security_type):
+    value = _int_or_none(security_type)
+    if value is None:
+        return None
+    return decode_bitfield(value, SECURITY_TYPE_RULES, width=16).as_dict()
 
-    # Open/none mapping remains tentative until we collect stronger evidence.
-    if (sec_type == 0) or (sec_mode == 0):
-        return ("NONE", "tentative", "OBS-OPEN-0001")
 
-    text = fallback_text or ""
-    if text == "WPA2/WPA3 Personal":
-        return ("WPA2(PSK,SAE/AES/AES)", "tentative", "OBS-0002")
-    if text == "WPA2 Personal":
-        return ("WPA2(PSK/AES/AES)", "tentative", "OBS-0002")
-    if text == "Open":
-        return ("NONE", "tentative", "OBS-OPEN-0001")
-    if text:
-        return (text, "unknown", "OBS-UNMAPPED")
-    return ("", "unknown", "OBS-UNMAPPED")
+def security_elements(scan_record):
+    """Return (rsn, wpa) dicts of akm/unicast/group suites from a subset."""
+    if scan_record is None:
+        return (None, None)
+    elements = []
+    for key, prefix in (("RSN_IE", "IE_KEY_RSN_"), ("WPA_IE", "IE_KEY_WPA_")):
+        data = scan_record.get(key)
+        if not data:
+            elements.append(None)
+            continue
+        elements.append(
+            {
+                "akm": _int_list(data.get(prefix + "AUTHSELS")),
+                "unicast": _int_list(data.get(prefix + "UCIPHERS")),
+                "group": _int_or_none(data.get(prefix + "MCIPHER")),
+            }
+        )
+    return (elements[0], elements[1])
 
 
 def _country_code(network_obj):
@@ -399,15 +469,30 @@ def records_from_networks(networks):
         security_type = _call_maybe(network, "securityType")
         security_mode = _call_maybe(network, "securityMode")
         phy_mode = _call_maybe(network, "phyMode")
+        scan_record = scan_record_subset(network)
+        rsn, wpa = security_elements(scan_record)
+        capabilities = None
+        if scan_record is not None:
+            capabilities = _int_or_none(scan_record.get("CAPABILITIES"))
         (
-            security_label,
+            security_label_text,
             label_confidence,
             label_evidence_id,
-        ) = _airport_security_label(
-            security_type,
-            security_mode,
-            security_text,
-        )
+        ) = security_label(rsn, wpa, capabilities, security_text)
+
+        channel_width = _call_maybe(wlan_channel, "channelWidth")
+        width_mhz = CHANNEL_WIDTH_MHZ.get(_int_or_none(channel_width))
+        description = None
+        try:
+            description = to_text(str(network))
+        except Exception:
+            pass
+        extension = channel_extension(description)
+        (
+            channel_text,
+            channel_confidence,
+            channel_evidence_id,
+        ) = channel_label(_int_or_none(channel_num), width_mhz, extension)
 
         raw = {
             "security_text": security_text,
@@ -418,12 +503,22 @@ def records_from_networks(networks):
             "noise": _call_maybe(network, "noiseMeasurement"),
             "fastest_phy_mode": _call_maybe(network, "fastestSupportedPHYMode"),
             "ibss": _call_maybe(network, "ibss"),
-            "channel_width": _call_maybe(wlan_channel, "channelWidth"),
+            "channel_number": channel_num,
+            "channel_width": channel_width,
+            "channel_extension": extension,
+            "channel_label_confidence": channel_confidence,
+            "channel_label_evidence_id": channel_evidence_id,
+            "scan_record": scan_record,
+            "rsn": rsn,
+            "wpa": wpa,
             "channel_band": _call_maybe(wlan_channel, "channelBand"),
-            "security_type_bits": bit_observation(security_type, width=16),
+            "security_type_bits": bit_observation(
+                security_type, width=16, known_mask=rules_mask(SECURITY_TYPE_RULES)
+            ),
+            "security_type_decoded": _decode_security_type(security_type),
             "security_mode_bits": bit_observation(security_mode, width=16),
             "phy_mode_bits": bit_observation(phy_mode, width=16),
-            "security_airport_label": security_label,
+            "security_airport_label": security_label_text,
             "security_label_confidence": label_confidence,
             "security_label_evidence_id": label_evidence_id,
         }
@@ -433,10 +528,10 @@ def records_from_networks(networks):
                 ssid=ssid,
                 bssid=bssid,
                 rssi=rssi,
-                channel=channel_num,
+                channel=channel_text or None,
                 ht=ht,
                 country_code=country,
-                security=[security_label] if security_label else [],
+                security=[security_label_text] if security_label_text else [],
                 raw=raw,
             )
         )

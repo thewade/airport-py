@@ -10,4 +10,7 @@
 - CLI writes UTF-8 explicitly on Python 2 so non-ASCII SSIDs survive piped output.
 - Location Services: on macOS 13+ only app-bundle (framework) Pythons can be authorized to see SSIDs/BSSIDs. uv now prefers system Pythons (`[tool.uv] python-preference = "system"`). `airport-scan` checks whether its Python is an app and, if not, skips the futile authorization request and says so. `uvx` users on macOS 13+ should pass `--no-managed-python`.
 - The CoreLocation authorization request now works without `pyobjc-framework-CoreLocation` (it loads the framework through pyobjc-core) and runs the run loop, so the prompt and the real authorization status can arrive.
+- SECURITY is built from the RSN/WPA elements of the scan record (auth/unicast/group suites), so it covers WPA3, Enterprise, mixed WPA/WPA2, TKIP and open networks. The unsupported `securityType` bit heuristic is gone; those bits now have a tentative diagnostic table (OBS-0003).
+- CHANNEL prints 40 MHz channels as `N,+1`/`N,-1`, as Apple did (OBS-0004). `NetworkRecord.channel` is now that text; the number is in `raw["channel_number"]`.
+- Captures record an allowlisted, non-identifying subset of the scan record. Added a sanitized macOS 27.2.1 capture fixture.
 - Added `--location-diagnostics`, and a stderr warning when every SSID and BSSID in a live scan is blank that names the cause.

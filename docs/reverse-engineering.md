@@ -27,9 +27,10 @@ Current confirmed mappings from observed output shape:
 - `CHANNEL` <-> `wlanChannel().channelNumber()`
 - `HT` <-> derived from `fastestSupportedPHYMode() >= 4`
 - `CC` <-> `countryCode()` with `--` fallback
-- `SECURITY` <-> textual label from CoreWLAN object representation (`security=...`)
+- `SECURITY` <-> RSN/WPA element suites from `scanRecord` (OBS-0003); CoreWLAN `security=...` text is the fallback
+- `CHANNEL` suffix `,+1`/`,-1` <-> 40 MHz width and direction (OBS-0004)
 
 Unresolved:
 
-- Security/capability integer bit meanings remain unknown and are preserved as raw integers.
+- `securityType` bits have a tentative table (OBS-0003); `securityMode`, `phyMode` and `CHANNEL_FLAGS` remain uninterpreted and are preserved as raw integers.
 - Remote captures currently match by SSID because CoreWLAN BSSID is null on macOS 10.15 in the sample output.

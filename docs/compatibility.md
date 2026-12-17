@@ -8,7 +8,7 @@ Unit tests and replay smoke checks (`tools/run_py27_tests.sh`) also run on Pytho
 |---|---|---|---|---|---|---|---|---|
 | 27.0 | 26A5388g | Apple Silicon (local dev host) | 3.9.6 | via `uv` dev env | missing locally | ☑ | ☐ | CoreWLAN sample scan captured; BSSID null warning observed |
 | 10.15.8 | 19H2036 | Intel (wades-mbp) | 2.7.16 + 3.8.2 | available in Python 2.7 env | /usr/local/bin/airport | ☑ | ☑ | Apple and CoreWLAN sample captures collected back-to-back over SSH |
-| TODO | TODO | TODO | current | current | TODO | ☐ | ☐ | Development host |
+| 27.2.1 | 26B131 | Mac16,12 arm64 (local dev host) | 3.14.3 (Homebrew framework) | 13.1 | missing locally | ☑ | ☐ | SSID/BSSID visible with Location Services; `scanRecord` RSN/WPA elements available (OBS-0003) |
 
 ## Legacy packaging pins
 

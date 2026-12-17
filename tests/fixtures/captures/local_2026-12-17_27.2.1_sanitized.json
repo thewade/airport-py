@@ -1,0 +1,1155 @@
+{
+  "kind": "corewlan-scan",
+  "metadata": {
+    "captured_utc": "2026-12-17T17:15:29Z",
+    "interface": "en0",
+    "machine": "arm64",
+    "macos_version": "27.2.1",
+    "pyobjc_version": "13.1",
+    "python_version": "3.14.3",
+    "sanitized": true,
+    "synthetic": false
+  },
+  "networks": [
+    {
+      "beaconInterval": 100,
+      "bssid": "02:00:00:00:00:01",
+      "countryCode": "CA",
+      "description": "<CWNetwork: 0x74bb3f54f0> [ssid=(null), bssid=<redacted>, security=WPA2/WPA3 Personal, rssi=-83, channel=<CWChannel: 0x74bb3f5be0> [channelNumber=52(5GHz), channelWidth={80MHz}, DFS], ibss=0]",
+      "fastestSupportedPHYMode": 6,
+      "ibss": false,
+      "noiseMeasurement": 0,
+      "phyMode": null,
+      "rssiValue": -83,
+      "scanRecord": {
+        "CAPABILITIES": 4369,
+        "CHANNEL": 52,
+        "CHANNEL_FLAGS": 1296,
+        "PHY_MODE": 400,
+        "RSN_IE": {
+          "IE_KEY_RSN_AUTHSELS": [
+            2,
+            8
+          ],
+          "IE_KEY_RSN_CAPS": {
+            "GTKSA_REPLAY_COUNTERS": 1,
+            "MFP_CAPABLE": true,
+            "MFP_REQUIRED": false,
+            "NO_PAIRWISE": false,
+            "OCV": false,
+            "PRE_AUTH": false,
+            "PTKSA_REPLAY_COUNTERS": 16,
+            "RSN_CAPABILITIES": 140
+          },
+          "IE_KEY_RSN_MCIPHER": 4,
+          "IE_KEY_RSN_UCIPHERS": [
+            4
+          ],
+          "IE_KEY_RSN_VERSION": 1
+        }
+      },
+      "security": null,
+      "securityMode": 3,
+      "securityType": 4224,
+      "ssid": null,
+      "wlanChannel": {
+        "channelBand": 2,
+        "channelNumber": 52,
+        "channelWidth": 3
+      }
+    },
+    {
+      "beaconInterval": 100,
+      "bssid": "02:00:00:00:00:02",
+      "countryCode": "CA",
+      "description": "<CWNetwork: 0x74bb3f5690> [ssid=NET_0001, bssid=<redacted>, security=WPA2 Personal, rssi=-95, channel=<CWChannel: 0x74bb3f5c00> [channelNumber=149(5GHz), channelWidth={80MHz}], ibss=0]",
+      "fastestSupportedPHYMode": 5,
+      "ibss": false,
+      "noiseMeasurement": 0,
+      "phyMode": null,
+      "rssiValue": -95,
+      "scanRecord": {
+        "CAPABILITIES": 5393,
+        "CHANNEL": 149,
+        "CHANNEL_FLAGS": 1040,
+        "PHY_MODE": 144,
+        "RSN_IE": {
+          "IE_KEY_RSN_AUTHSELS": [
+            2
+          ],
+          "IE_KEY_RSN_MCIPHER": 4,
+          "IE_KEY_RSN_UCIPHERS": [
+            4
+          ],
+          "IE_KEY_RSN_VERSION": 1
+        }
+      },
+      "security": null,
+      "securityMode": 3,
+      "securityType": 128,
+      "ssid": "NET_0001",
+      "wlanChannel": {
+        "channelBand": 2,
+        "channelNumber": 149,
+        "channelWidth": 3
+      }
+    },
+    {
+      "beaconInterval": 100,
+      "bssid": "02:00:00:00:00:03",
+      "countryCode": "CA",
+      "description": "<CWNetwork: 0x74bb3f5510> [ssid=NET_0002, bssid=<redacted>, security=WPA2 Personal, rssi=-41, channel=<CWChannel: 0x74bb3f5c20> [channelNumber=11(2GHz), channelWidth={20MHz}], ibss=0]",
+      "fastestSupportedPHYMode": 4,
+      "ibss": false,
+      "noiseMeasurement": -96,
+      "phyMode": 4,
+      "rssiValue": -41,
+      "scanRecord": {
+        "CAPABILITIES": 5137,
+        "CHANNEL": 11,
+        "CHANNEL_FLAGS": 10,
+        "PHY_MODE": 16,
+        "RSN_IE": {
+          "IE_KEY_RSN_AUTHSELS": [
+            2
+          ],
+          "IE_KEY_RSN_CAPS": {
+            "GTKSA_REPLAY_COUNTERS": 1,
+            "MFP_CAPABLE": false,
+            "MFP_REQUIRED": false,
+            "NO_PAIRWISE": false,
+            "OCV": false,
+            "PRE_AUTH": false,
+            "PTKSA_REPLAY_COUNTERS": 16,
+            "RSN_CAPABILITIES": 12
+          },
+          "IE_KEY_RSN_MCIPHER": 4,
+          "IE_KEY_RSN_UCIPHERS": [
+            4
+          ],
+          "IE_KEY_RSN_VERSION": 1
+        }
+      },
+      "security": null,
+      "securityMode": 3,
+      "securityType": 128,
+      "ssid": "NET_0002",
+      "wlanChannel": {
+        "channelBand": 1,
+        "channelNumber": 11,
+        "channelWidth": 1
+      }
+    },
+    {
+      "beaconInterval": 100,
+      "bssid": "02:00:00:00:00:04",
+      "countryCode": "CA",
+      "description": "<CWNetwork: 0x74bb3f5520> [ssid=NET_0003, bssid=<redacted>, security=WPA2 Personal, rssi=-73, channel=<CWChannel: 0x74bb3f5c40> [channelNumber=44(5GHz), channelWidth={80MHz}], ibss=0]",
+      "fastestSupportedPHYMode": 6,
+      "ibss": false,
+      "noiseMeasurement": 0,
+      "phyMode": null,
+      "rssiValue": -73,
+      "scanRecord": {
+        "CAPABILITIES": 4113,
+        "CHANNEL": 44,
+        "CHANNEL_FLAGS": 1040,
+        "PHY_MODE": 400,
+        "RSN_IE": {
+          "IE_KEY_RSN_AUTHSELS": [
+            2
+          ],
+          "IE_KEY_RSN_CAPS": {
+            "GTKSA_REPLAY_COUNTERS": 1,
+            "MFP_CAPABLE": false,
+            "MFP_REQUIRED": false,
+            "NO_PAIRWISE": false,
+            "OCV": false,
+            "PRE_AUTH": false,
+            "PTKSA_REPLAY_COUNTERS": 16,
+            "RSN_CAPABILITIES": 12
+          },
+          "IE_KEY_RSN_MCIPHER": 4,
+          "IE_KEY_RSN_UCIPHERS": [
+            4
+          ],
+          "IE_KEY_RSN_VERSION": 1
+        }
+      },
+      "security": null,
+      "securityMode": 3,
+      "securityType": 128,
+      "ssid": "NET_0003",
+      "wlanChannel": {
+        "channelBand": 2,
+        "channelNumber": 44,
+        "channelWidth": 3
+      }
+    },
+    {
+      "beaconInterval": 100,
+      "bssid": "02:00:00:00:00:05",
+      "countryCode": "CA",
+      "description": "<CWNetwork: 0x74bb3f5530> [ssid=NET_0004, bssid=<redacted>, security=WPA2 Personal, rssi=-91, channel=<CWChannel: 0x74bb3f5c60> [channelNumber=161(5GHz), channelWidth={80MHz}], ibss=0]",
+      "fastestSupportedPHYMode": 5,
+      "ibss": false,
+      "noiseMeasurement": 0,
+      "phyMode": null,
+      "rssiValue": -91,
+      "scanRecord": {
+        "CAPABILITIES": 4401,
+        "CHANNEL": 161,
+        "CHANNEL_FLAGS": 1040,
+        "PHY_MODE": 144,
+        "RSN_IE": {
+          "IE_KEY_RSN_AUTHSELS": [
+            2
+          ],
+          "IE_KEY_RSN_MCIPHER": 4,
+          "IE_KEY_RSN_UCIPHERS": [
+            4
+          ],
+          "IE_KEY_RSN_VERSION": 1
+        }
+      },
+      "security": null,
+      "securityMode": 3,
+      "securityType": 128,
+      "ssid": "NET_0004",
+      "wlanChannel": {
+        "channelBand": 2,
+        "channelNumber": 161,
+        "channelWidth": 3
+      }
+    },
+    {
+      "beaconInterval": 100,
+      "bssid": "02:00:00:00:00:06",
+      "countryCode": "CA",
+      "description": "<CWNetwork: 0x74bb3f5540> [ssid=NET_0005, bssid=<redacted>, security=WPA2 Personal, rssi=-82, channel=<CWChannel: 0x74bb3f5c80> [channelNumber=132(5GHz), channelWidth={80MHz}, DFS], ibss=0]",
+      "fastestSupportedPHYMode": 6,
+      "ibss": false,
+      "noiseMeasurement": 0,
+      "phyMode": null,
+      "rssiValue": -82,
+      "scanRecord": {
+        "CAPABILITIES": 4369,
+        "CHANNEL": 132,
+        "CHANNEL_FLAGS": 1296,
+        "PHY_MODE": 400,
+        "RSN_IE": {
+          "IE_KEY_RSN_AUTHSELS": [
+            2
+          ],
+          "IE_KEY_RSN_CAPS": {
+            "GTKSA_REPLAY_COUNTERS": 1,
+            "MFP_CAPABLE": false,
+            "MFP_REQUIRED": false,
+            "NO_PAIRWISE": false,
+            "OCV": false,
+            "PRE_AUTH": false,
+            "PTKSA_REPLAY_COUNTERS": 16,
+            "RSN_CAPABILITIES": 12
+          },
+          "IE_KEY_RSN_MCIPHER": 4,
+          "IE_KEY_RSN_UCIPHERS": [
+            4
+          ],
+          "IE_KEY_RSN_VERSION": 1
+        }
+      },
+      "security": null,
+      "securityMode": 3,
+      "securityType": 128,
+      "ssid": "NET_0005",
+      "wlanChannel": {
+        "channelBand": 2,
+        "channelNumber": 132,
+        "channelWidth": 3
+      }
+    },
+    {
+      "beaconInterval": 100,
+      "bssid": "02:00:00:00:00:07",
+      "countryCode": "CA",
+      "description": "<CWNetwork: 0x74bb3f5550> [ssid=NET_0006, bssid=<redacted>, security=WPA2 Personal, rssi=-94, channel=<CWChannel: 0x74bb3f5ca0> [channelNumber=149(5GHz), channelWidth={80MHz}], ibss=0]",
+      "fastestSupportedPHYMode": 5,
+      "ibss": false,
+      "noiseMeasurement": 0,
+      "phyMode": null,
+      "rssiValue": -94,
+      "scanRecord": {
+        "CAPABILITIES": 5393,
+        "CHANNEL": 149,
+        "CHANNEL_FLAGS": 1040,
+        "PHY_MODE": 144,
+        "RSN_IE": {
+          "IE_KEY_RSN_AUTHSELS": [
+            2
+          ],
+          "IE_KEY_RSN_MCIPHER": 4,
+          "IE_KEY_RSN_UCIPHERS": [
+            4
+          ],
+          "IE_KEY_RSN_VERSION": 1
+        }
+      },
+      "security": null,
+      "securityMode": 3,
+      "securityType": 128,
+      "ssid": "NET_0006",
+      "wlanChannel": {
+        "channelBand": 2,
+        "channelNumber": 149,
+        "channelWidth": 3
+      }
+    },
+    {
+      "beaconInterval": 100,
+      "bssid": "02:00:00:00:00:08",
+      "countryCode": "CA",
+      "description": "<CWNetwork: 0x74bb3f5560> [ssid=NET_0007, bssid=<redacted>, security=WPA3 Personal, rssi=-96, channel=<CWChannel: 0x74bb3f5cc0> [channelNumber=5(6GHz), channelWidth={160MHz}], ibss=0]",
+      "fastestSupportedPHYMode": 6,
+      "ibss": false,
+      "noiseMeasurement": 0,
+      "phyMode": null,
+      "rssiValue": -96,
+      "scanRecord": {
+        "CAPABILITIES": 4369,
+        "CHANNEL": 5,
+        "CHANNEL_FLAGS": 10240,
+        "PHY_MODE": 256,
+        "RSN_IE": {
+          "IE_KEY_RSN_AUTHSELS": [
+            8
+          ],
+          "IE_KEY_RSN_CAPS": {
+            "GTKSA_REPLAY_COUNTERS": 1,
+            "MFP_CAPABLE": true,
+            "MFP_REQUIRED": true,
+            "NO_PAIRWISE": false,
+            "OCV": false,
+            "PRE_AUTH": false,
+            "PTKSA_REPLAY_COUNTERS": 16,
+            "RSN_CAPABILITIES": 204
+          },
+          "IE_KEY_RSN_MCIPHER": 4,
+          "IE_KEY_RSN_UCIPHERS": [
+            4
+          ],
+          "IE_KEY_RSN_VERSION": 1
+        }
+      },
+      "security": null,
+      "securityMode": null,
+      "securityType": 4096,
+      "ssid": "NET_0007",
+      "wlanChannel": {
+        "channelBand": 3,
+        "channelNumber": 5,
+        "channelWidth": 4
+      }
+    },
+    {
+      "beaconInterval": 100,
+      "bssid": "02:00:00:00:00:09",
+      "countryCode": "CA",
+      "description": "<CWNetwork: 0x74bb3f5570> [ssid=NET_0001, bssid=<redacted>, security=WPA2 Personal, rssi=-79, channel=<CWChannel: 0x74bb3f5ce0> [channelNumber=11(2GHz), channelWidth={20MHz}], ibss=0]",
+      "fastestSupportedPHYMode": 4,
+      "ibss": false,
+      "noiseMeasurement": 0,
+      "phyMode": 4,
+      "rssiValue": -79,
+      "scanRecord": {
+        "CAPABILITIES": 5137,
+        "CHANNEL": 11,
+        "CHANNEL_FLAGS": 10,
+        "PHY_MODE": 16,
+        "RSN_IE": {
+          "IE_KEY_RSN_AUTHSELS": [
+            2
+          ],
+          "IE_KEY_RSN_CAPS": {
+            "GTKSA_REPLAY_COUNTERS": 1,
+            "MFP_CAPABLE": false,
+            "MFP_REQUIRED": false,
+            "NO_PAIRWISE": false,
+            "OCV": false,
+            "PRE_AUTH": false,
+            "PTKSA_REPLAY_COUNTERS": 16,
+            "RSN_CAPABILITIES": 12
+          },
+          "IE_KEY_RSN_MCIPHER": 4,
+          "IE_KEY_RSN_UCIPHERS": [
+            4
+          ],
+          "IE_KEY_RSN_VERSION": 1
+        }
+      },
+      "security": null,
+      "securityMode": 3,
+      "securityType": 128,
+      "ssid": "NET_0001",
+      "wlanChannel": {
+        "channelBand": 1,
+        "channelNumber": 11,
+        "channelWidth": 1
+      }
+    },
+    {
+      "beaconInterval": 100,
+      "bssid": "02:00:00:00:00:0a",
+      "countryCode": null,
+      "description": "<CWNetwork: 0x74bb3f5580> [ssid=NET_0008, bssid=<redacted>, security=WPA2 Personal, rssi=-67, channel=<CWChannel: 0x74bb3f5d00> [channelNumber=6(2GHz), channelWidth={20MHz}], ibss=0]",
+      "fastestSupportedPHYMode": 4,
+      "ibss": false,
+      "noiseMeasurement": 0,
+      "phyMode": 4,
+      "rssiValue": -67,
+      "scanRecord": {
+        "CAPABILITIES": 1297,
+        "CHANNEL": 6,
+        "CHANNEL_FLAGS": 10,
+        "PHY_MODE": 16,
+        "RSN_IE": {
+          "IE_KEY_RSN_AUTHSELS": [
+            2
+          ],
+          "IE_KEY_RSN_CAPS": {
+            "GTKSA_REPLAY_COUNTERS": 1,
+            "MFP_CAPABLE": false,
+            "MFP_REQUIRED": false,
+            "NO_PAIRWISE": false,
+            "OCV": false,
+            "PRE_AUTH": false,
+            "PTKSA_REPLAY_COUNTERS": 16,
+            "RSN_CAPABILITIES": 12
+          },
+          "IE_KEY_RSN_MCIPHER": 4,
+          "IE_KEY_RSN_UCIPHERS": [
+            4
+          ],
+          "IE_KEY_RSN_VERSION": 1
+        }
+      },
+      "security": null,
+      "securityMode": 3,
+      "securityType": 128,
+      "ssid": "NET_0008",
+      "wlanChannel": {
+        "channelBand": 1,
+        "channelNumber": 6,
+        "channelWidth": 1
+      }
+    },
+    {
+      "beaconInterval": 100,
+      "bssid": "02:00:00:00:00:0b",
+      "countryCode": "CA",
+      "description": "<CWNetwork: 0x74bb3f5590> [ssid=(null), bssid=<redacted>, security=WPA/WPA2 Personal, rssi=-83, channel=<CWChannel: 0x74bb3f5d20> [channelNumber=44(5GHz), channelWidth={80MHz}], ibss=0]",
+      "fastestSupportedPHYMode": 5,
+      "ibss": false,
+      "noiseMeasurement": 0,
+      "phyMode": null,
+      "rssiValue": -83,
+      "scanRecord": {
+        "CAPABILITIES": 1297,
+        "CHANNEL": 44,
+        "CHANNEL_FLAGS": 1040,
+        "PHY_MODE": 144,
+        "RSN_IE": {
+          "IE_KEY_RSN_AUTHSELS": [
+            2
+          ],
+          "IE_KEY_RSN_MCIPHER": 2,
+          "IE_KEY_RSN_UCIPHERS": [
+            4,
+            2
+          ],
+          "IE_KEY_RSN_VERSION": 1
+        }
+      },
+      "security": null,
+      "securityMode": 3,
+      "securityType": 192,
+      "ssid": null,
+      "wlanChannel": {
+        "channelBand": 2,
+        "channelNumber": 44,
+        "channelWidth": 3
+      }
+    },
+    {
+      "beaconInterval": 100,
+      "bssid": "02:00:00:00:00:0c",
+      "countryCode": "CA",
+      "description": "<CWNetwork: 0x74bb3f55a0> [ssid=(null), bssid=<redacted>, security=WPA3 Personal, rssi=-96, channel=<CWChannel: 0x74bb3f5d40> [channelNumber=5(6GHz), channelWidth={160MHz}], ibss=0]",
+      "fastestSupportedPHYMode": 6,
+      "ibss": false,
+      "noiseMeasurement": 0,
+      "phyMode": null,
+      "rssiValue": -96,
+      "scanRecord": {
+        "CAPABILITIES": 4369,
+        "CHANNEL": 5,
+        "CHANNEL_FLAGS": 10240,
+        "PHY_MODE": 256,
+        "RSN_IE": {
+          "IE_KEY_RSN_AUTHSELS": [
+            8,
+            24
+          ],
+          "IE_KEY_RSN_CAPS": {
+            "GTKSA_REPLAY_COUNTERS": 1,
+            "MFP_CAPABLE": true,
+            "MFP_REQUIRED": true,
+            "NO_PAIRWISE": false,
+            "OCV": false,
+            "PRE_AUTH": false,
+            "PTKSA_REPLAY_COUNTERS": 16,
+            "RSN_CAPABILITIES": 204
+          },
+          "IE_KEY_RSN_MCIPHER": 4,
+          "IE_KEY_RSN_UCIPHERS": [
+            9,
+            4
+          ],
+          "IE_KEY_RSN_VERSION": 1
+        }
+      },
+      "security": null,
+      "securityMode": null,
+      "securityType": 4096,
+      "ssid": null,
+      "wlanChannel": {
+        "channelBand": 3,
+        "channelNumber": 5,
+        "channelWidth": 4
+      }
+    },
+    {
+      "beaconInterval": 100,
+      "bssid": "02:00:00:00:00:0d",
+      "countryCode": "CA",
+      "description": "<CWNetwork: 0x74bb3f55b0> [ssid=NET_0009, bssid=<redacted>, security=WPA2 Personal, rssi=-48, channel=<CWChannel: 0x74bb3f5d60> [channelNumber=149(5GHz), channelWidth={80MHz}], ibss=0]",
+      "fastestSupportedPHYMode": 5,
+      "ibss": false,
+      "noiseMeasurement": 0,
+      "phyMode": null,
+      "rssiValue": -48,
+      "scanRecord": {
+        "CAPABILITIES": 5393,
+        "CHANNEL": 149,
+        "CHANNEL_FLAGS": 1040,
+        "PHY_MODE": 144,
+        "RSN_IE": {
+          "IE_KEY_RSN_AUTHSELS": [
+            2
+          ],
+          "IE_KEY_RSN_MCIPHER": 4,
+          "IE_KEY_RSN_UCIPHERS": [
+            4
+          ],
+          "IE_KEY_RSN_VERSION": 1
+        }
+      },
+      "security": null,
+      "securityMode": 3,
+      "securityType": 128,
+      "ssid": "NET_0009",
+      "wlanChannel": {
+        "channelBand": 2,
+        "channelNumber": 149,
+        "channelWidth": 3
+      }
+    },
+    {
+      "beaconInterval": 100,
+      "bssid": "02:00:00:00:00:0e",
+      "countryCode": null,
+      "description": "<CWNetwork: 0x74bb3f55c0> [ssid=NET_0010, bssid=<redacted>, security=WPA2 Personal, rssi=-59, channel=<CWChannel: 0x74bb3f5d80> [channelNumber=1(2GHz), channelWidth={20MHz}], ibss=0]",
+      "fastestSupportedPHYMode": 4,
+      "ibss": false,
+      "noiseMeasurement": 0,
+      "phyMode": 4,
+      "rssiValue": -59,
+      "scanRecord": {
+        "CAPABILITIES": 5137,
+        "CHANNEL": 1,
+        "CHANNEL_FLAGS": 10,
+        "PHY_MODE": 16,
+        "RSN_IE": {
+          "IE_KEY_RSN_AUTHSELS": [
+            2
+          ],
+          "IE_KEY_RSN_CAPS": {
+            "GTKSA_REPLAY_COUNTERS": 1,
+            "MFP_CAPABLE": false,
+            "MFP_REQUIRED": false,
+            "NO_PAIRWISE": false,
+            "OCV": false,
+            "PRE_AUTH": false,
+            "PTKSA_REPLAY_COUNTERS": 16,
+            "RSN_CAPABILITIES": 12
+          },
+          "IE_KEY_RSN_MCIPHER": 4,
+          "IE_KEY_RSN_UCIPHERS": [
+            4
+          ],
+          "IE_KEY_RSN_VERSION": 1
+        }
+      },
+      "security": null,
+      "securityMode": 3,
+      "securityType": 128,
+      "ssid": "NET_0010",
+      "wlanChannel": {
+        "channelBand": 1,
+        "channelNumber": 1,
+        "channelWidth": 1
+      }
+    },
+    {
+      "beaconInterval": 100,
+      "bssid": "02:00:00:00:00:0f",
+      "countryCode": "CA",
+      "description": "<CWNetwork: 0x74bb3f55d0> [ssid=NET_0011, bssid=<redacted>, security=WPA2 Personal, rssi=-76, channel=<CWChannel: 0x74bb3f5da0> [channelNumber=157(5GHz), channelWidth={80MHz}], ibss=0]",
+      "fastestSupportedPHYMode": 5,
+      "ibss": false,
+      "noiseMeasurement": 0,
+      "phyMode": null,
+      "rssiValue": -76,
+      "scanRecord": {
+        "CAPABILITIES": 5393,
+        "CHANNEL": 157,
+        "CHANNEL_FLAGS": 1040,
+        "PHY_MODE": 144,
+        "RSN_IE": {
+          "IE_KEY_RSN_AUTHSELS": [
+            2
+          ],
+          "IE_KEY_RSN_MCIPHER": 4,
+          "IE_KEY_RSN_UCIPHERS": [
+            4
+          ],
+          "IE_KEY_RSN_VERSION": 1
+        }
+      },
+      "security": null,
+      "securityMode": 3,
+      "securityType": 128,
+      "ssid": "NET_0011",
+      "wlanChannel": {
+        "channelBand": 2,
+        "channelNumber": 157,
+        "channelWidth": 3
+      }
+    },
+    {
+      "beaconInterval": 100,
+      "bssid": "02:00:00:00:00:10",
+      "countryCode": "CA",
+      "description": "<CWNetwork: 0x74bb3f55e0> [ssid=NET_0010, bssid=<redacted>, security=WPA2 Personal, rssi=-81, channel=<CWChannel: 0x74bb3f5dc0> [channelNumber=36(5GHz), channelWidth={80MHz}], ibss=0]",
+      "fastestSupportedPHYMode": 5,
+      "ibss": false,
+      "noiseMeasurement": 0,
+      "phyMode": null,
+      "rssiValue": -81,
+      "scanRecord": {
+        "CAPABILITIES": 4369,
+        "CHANNEL": 36,
+        "CHANNEL_FLAGS": 1040,
+        "PHY_MODE": 144,
+        "RSN_IE": {
+          "IE_KEY_RSN_AUTHSELS": [
+            2
+          ],
+          "IE_KEY_RSN_CAPS": {
+            "GTKSA_REPLAY_COUNTERS": 1,
+            "MFP_CAPABLE": false,
+            "MFP_REQUIRED": false,
+            "NO_PAIRWISE": false,
+            "OCV": false,
+            "PRE_AUTH": false,
+            "PTKSA_REPLAY_COUNTERS": 16,
+            "RSN_CAPABILITIES": 12
+          },
+          "IE_KEY_RSN_MCIPHER": 4,
+          "IE_KEY_RSN_UCIPHERS": [
+            4
+          ],
+          "IE_KEY_RSN_VERSION": 1
+        }
+      },
+      "security": null,
+      "securityMode": 3,
+      "securityType": 128,
+      "ssid": "NET_0010",
+      "wlanChannel": {
+        "channelBand": 2,
+        "channelNumber": 36,
+        "channelWidth": 3
+      }
+    },
+    {
+      "beaconInterval": 100,
+      "bssid": "02:00:00:00:00:11",
+      "countryCode": "CA",
+      "description": "<CWNetwork: 0x74bb3f55f0> [ssid=NET_0012, bssid=<redacted>, security=WPA2 Personal, rssi=-83, channel=<CWChannel: 0x74bb3f5de0> [channelNumber=44(5GHz), channelWidth={80MHz}], ibss=0]",
+      "fastestSupportedPHYMode": 5,
+      "ibss": false,
+      "noiseMeasurement": 0,
+      "phyMode": null,
+      "rssiValue": -83,
+      "scanRecord": {
+        "CAPABILITIES": 5393,
+        "CHANNEL": 44,
+        "CHANNEL_FLAGS": 1040,
+        "PHY_MODE": 144,
+        "RSN_IE": {
+          "IE_KEY_RSN_AUTHSELS": [
+            2
+          ],
+          "IE_KEY_RSN_MCIPHER": 4,
+          "IE_KEY_RSN_UCIPHERS": [
+            4
+          ],
+          "IE_KEY_RSN_VERSION": 1
+        }
+      },
+      "security": null,
+      "securityMode": 3,
+      "securityType": 128,
+      "ssid": "NET_0012",
+      "wlanChannel": {
+        "channelBand": 2,
+        "channelNumber": 44,
+        "channelWidth": 3
+      }
+    },
+    {
+      "beaconInterval": 100,
+      "bssid": "02:00:00:00:00:12",
+      "countryCode": "US",
+      "description": "<CWNetwork: 0x74bb3f5600> [ssid=(null), bssid=<redacted>, security=WPA2 Personal, rssi=-50, channel=<CWChannel: 0x74bb3f5e00> [channelNumber=165(5GHz), channelWidth={20MHz}], ibss=0]",
+      "fastestSupportedPHYMode": 4,
+      "ibss": false,
+      "noiseMeasurement": 0,
+      "phyMode": 4,
+      "rssiValue": -50,
+      "scanRecord": {
+        "CAPABILITIES": 17,
+        "CHANNEL": 165,
+        "CHANNEL_FLAGS": 18,
+        "PHY_MODE": 18,
+        "RSN_IE": {
+          "IE_KEY_RSN_AUTHSELS": [
+            2
+          ],
+          "IE_KEY_RSN_CAPS": {
+            "GTKSA_REPLAY_COUNTERS": 1,
+            "MFP_CAPABLE": false,
+            "MFP_REQUIRED": false,
+            "NO_PAIRWISE": false,
+            "OCV": false,
+            "PRE_AUTH": false,
+            "PTKSA_REPLAY_COUNTERS": 16,
+            "RSN_CAPABILITIES": 12
+          },
+          "IE_KEY_RSN_MCIPHER": 4,
+          "IE_KEY_RSN_UCIPHERS": [
+            4
+          ],
+          "IE_KEY_RSN_VERSION": 1
+        }
+      },
+      "security": null,
+      "securityMode": 3,
+      "securityType": 128,
+      "ssid": null,
+      "wlanChannel": {
+        "channelBand": 2,
+        "channelNumber": 165,
+        "channelWidth": 1
+      }
+    },
+    {
+      "beaconInterval": 100,
+      "bssid": "02:00:00:00:00:13",
+      "countryCode": "CA",
+      "description": "<CWNetwork: 0x74bb3f5610> [ssid=(null), bssid=<redacted>, security=WPA/WPA2 Personal, rssi=-76, channel=<CWChannel: 0x74bb3f5e20> [channelNumber=6(2GHz), channelWidth={20MHz}], ibss=0]",
+      "fastestSupportedPHYMode": 4,
+      "ibss": false,
+      "noiseMeasurement": 0,
+      "phyMode": 4,
+      "rssiValue": -76,
+      "scanRecord": {
+        "CAPABILITIES": 1329,
+        "CHANNEL": 6,
+        "CHANNEL_FLAGS": 10,
+        "PHY_MODE": 16,
+        "RSN_IE": {
+          "IE_KEY_RSN_AUTHSELS": [
+            2
+          ],
+          "IE_KEY_RSN_MCIPHER": 2,
+          "IE_KEY_RSN_UCIPHERS": [
+            4,
+            2
+          ],
+          "IE_KEY_RSN_VERSION": 1
+        }
+      },
+      "security": null,
+      "securityMode": 3,
+      "securityType": 192,
+      "ssid": null,
+      "wlanChannel": {
+        "channelBand": 1,
+        "channelNumber": 6,
+        "channelWidth": 1
+      }
+    },
+    {
+      "beaconInterval": 100,
+      "bssid": "02:00:00:00:00:14",
+      "countryCode": null,
+      "description": "<CWNetwork: 0x74bb3f5620> [ssid=NET_0013, bssid=<redacted>, security=Open, rssi=-91, channel=<CWChannel: 0x74bb3f5e40> [channelNumber=11(2GHz), channelWidth={40MHz(-1)}], ibss=0]",
+      "fastestSupportedPHYMode": 4,
+      "ibss": false,
+      "noiseMeasurement": 0,
+      "phyMode": 4,
+      "rssiValue": -91,
+      "scanRecord": {
+        "CAPABILITIES": 1057,
+        "CHANNEL": 11,
+        "CHANNEL_FLAGS": 12,
+        "PHY_MODE": 16
+      },
+      "security": null,
+      "securityMode": 0,
+      "securityType": 2,
+      "ssid": "NET_0013",
+      "wlanChannel": {
+        "channelBand": 1,
+        "channelNumber": 11,
+        "channelWidth": 2
+      }
+    },
+    {
+      "beaconInterval": 100,
+      "bssid": "02:00:00:00:00:15",
+      "countryCode": "CA",
+      "description": "<CWNetwork: 0x74bb3f5630> [ssid=(null), bssid=<redacted>, security=WPA2 Personal, rssi=-81, channel=<CWChannel: 0x74bb3f5e60> [channelNumber=36(5GHz), channelWidth={80MHz}], ibss=0]",
+      "fastestSupportedPHYMode": 5,
+      "ibss": false,
+      "noiseMeasurement": 0,
+      "phyMode": null,
+      "rssiValue": -81,
+      "scanRecord": {
+        "CAPABILITIES": 273,
+        "CHANNEL": 36,
+        "CHANNEL_FLAGS": 1040,
+        "PHY_MODE": 144,
+        "RSN_IE": {
+          "IE_KEY_RSN_AUTHSELS": [
+            2
+          ],
+          "IE_KEY_RSN_CAPS": {
+            "GTKSA_REPLAY_COUNTERS": 1,
+            "MFP_CAPABLE": false,
+            "MFP_REQUIRED": false,
+            "NO_PAIRWISE": false,
+            "OCV": false,
+            "PRE_AUTH": false,
+            "PTKSA_REPLAY_COUNTERS": 16,
+            "RSN_CAPABILITIES": 12
+          },
+          "IE_KEY_RSN_MCIPHER": 4,
+          "IE_KEY_RSN_UCIPHERS": [
+            4
+          ],
+          "IE_KEY_RSN_VERSION": 1
+        }
+      },
+      "security": null,
+      "securityMode": 3,
+      "securityType": 128,
+      "ssid": null,
+      "wlanChannel": {
+        "channelBand": 2,
+        "channelNumber": 36,
+        "channelWidth": 3
+      }
+    },
+    {
+      "beaconInterval": 100,
+      "bssid": "02:00:00:00:00:16",
+      "countryCode": "CA",
+      "description": "<CWNetwork: 0x74bb3f5640> [ssid=(null), bssid=<redacted>, security=WPA2 Personal, rssi=-91, channel=<CWChannel: 0x74bb3f5e80> [channelNumber=161(5GHz), channelWidth={80MHz}], ibss=0]",
+      "fastestSupportedPHYMode": 5,
+      "ibss": false,
+      "noiseMeasurement": 0,
+      "phyMode": null,
+      "rssiValue": -91,
+      "scanRecord": {
+        "CAPABILITIES": 305,
+        "CHANNEL": 161,
+        "CHANNEL_FLAGS": 1040,
+        "PHY_MODE": 144,
+        "RSN_IE": {
+          "IE_KEY_RSN_AUTHSELS": [
+            2
+          ],
+          "IE_KEY_RSN_MCIPHER": 4,
+          "IE_KEY_RSN_UCIPHERS": [
+            4
+          ],
+          "IE_KEY_RSN_VERSION": 1
+        }
+      },
+      "security": null,
+      "securityMode": 3,
+      "securityType": 128,
+      "ssid": null,
+      "wlanChannel": {
+        "channelBand": 2,
+        "channelNumber": 161,
+        "channelWidth": 3
+      }
+    },
+    {
+      "beaconInterval": 100,
+      "bssid": "02:00:00:00:00:17",
+      "countryCode": "CA",
+      "description": "<CWNetwork: 0x74bb3f5650> [ssid=NET_0010, bssid=<redacted>, security=WPA2 Personal, rssi=-83, channel=<CWChannel: 0x74bb3f5ea0> [channelNumber=161(5GHz), channelWidth={80MHz}], ibss=0]",
+      "fastestSupportedPHYMode": 5,
+      "ibss": false,
+      "noiseMeasurement": 0,
+      "phyMode": null,
+      "rssiValue": -83,
+      "scanRecord": {
+        "CAPABILITIES": 4369,
+        "CHANNEL": 161,
+        "CHANNEL_FLAGS": 1040,
+        "PHY_MODE": 144,
+        "RSN_IE": {
+          "IE_KEY_RSN_AUTHSELS": [
+            2
+          ],
+          "IE_KEY_RSN_CAPS": {
+            "GTKSA_REPLAY_COUNTERS": 1,
+            "MFP_CAPABLE": false,
+            "MFP_REQUIRED": false,
+            "NO_PAIRWISE": false,
+            "OCV": false,
+            "PRE_AUTH": false,
+            "PTKSA_REPLAY_COUNTERS": 16,
+            "RSN_CAPABILITIES": 12
+          },
+          "IE_KEY_RSN_MCIPHER": 4,
+          "IE_KEY_RSN_UCIPHERS": [
+            4
+          ],
+          "IE_KEY_RSN_VERSION": 1
+        }
+      },
+      "security": null,
+      "securityMode": 3,
+      "securityType": 128,
+      "ssid": "NET_0010",
+      "wlanChannel": {
+        "channelBand": 2,
+        "channelNumber": 161,
+        "channelWidth": 3
+      }
+    },
+    {
+      "beaconInterval": 100,
+      "bssid": "02:00:00:00:00:18",
+      "countryCode": "CA",
+      "description": "<CWNetwork: 0x74bb3f5660> [ssid=NET_0005, bssid=<redacted>, security=WPA2 Personal, rssi=-67, channel=<CWChannel: 0x74bb3f5ec0> [channelNumber=1(2GHz), channelWidth={20MHz}], ibss=0]",
+      "fastestSupportedPHYMode": 6,
+      "ibss": false,
+      "noiseMeasurement": 0,
+      "phyMode": null,
+      "rssiValue": -67,
+      "scanRecord": {
+        "CAPABILITIES": 5393,
+        "CHANNEL": 1,
+        "CHANNEL_FLAGS": 10,
+        "PHY_MODE": 272,
+        "RSN_IE": {
+          "IE_KEY_RSN_AUTHSELS": [
+            2
+          ],
+          "IE_KEY_RSN_CAPS": {
+            "GTKSA_REPLAY_COUNTERS": 1,
+            "MFP_CAPABLE": false,
+            "MFP_REQUIRED": false,
+            "NO_PAIRWISE": false,
+            "OCV": false,
+            "PRE_AUTH": false,
+            "PTKSA_REPLAY_COUNTERS": 16,
+            "RSN_CAPABILITIES": 12
+          },
+          "IE_KEY_RSN_MCIPHER": 4,
+          "IE_KEY_RSN_UCIPHERS": [
+            4
+          ],
+          "IE_KEY_RSN_VERSION": 1
+        }
+      },
+      "security": null,
+      "securityMode": 3,
+      "securityType": 128,
+      "ssid": "NET_0005",
+      "wlanChannel": {
+        "channelBand": 1,
+        "channelNumber": 1,
+        "channelWidth": 1
+      }
+    },
+    {
+      "beaconInterval": 100,
+      "bssid": "02:00:00:00:00:19",
+      "countryCode": "CA",
+      "description": "<CWNetwork: 0x74bb3f5670> [ssid=(null), bssid=<redacted>, security=WPA/WPA2 Enterprise, rssi=-80, channel=<CWChannel: 0x74bb3f5ee0> [channelNumber=157(5GHz), channelWidth={80MHz}], ibss=0]",
+      "fastestSupportedPHYMode": 5,
+      "ibss": false,
+      "noiseMeasurement": 0,
+      "phyMode": null,
+      "rssiValue": -80,
+      "scanRecord": {
+        "CAPABILITIES": 5393,
+        "CHANNEL": 157,
+        "CHANNEL_FLAGS": 1040,
+        "PHY_MODE": 144,
+        "RSN_IE": {
+          "IE_KEY_RSN_AUTHSELS": [
+            1
+          ],
+          "IE_KEY_RSN_MCIPHER": 2,
+          "IE_KEY_RSN_UCIPHERS": [
+            4,
+            2
+          ],
+          "IE_KEY_RSN_VERSION": 1
+        },
+        "WPA_IE": {
+          "IE_KEY_WPA_AUTHSELS": [
+            1
+          ],
+          "IE_KEY_WPA_MCIPHER": 2,
+          "IE_KEY_WPA_UCIPHERS": [
+            4,
+            2
+          ],
+          "IE_KEY_WPA_VERSION": 1
+        }
+      },
+      "security": null,
+      "securityMode": 6,
+      "securityType": 3072,
+      "ssid": null,
+      "wlanChannel": {
+        "channelBand": 2,
+        "channelNumber": 157,
+        "channelWidth": 3
+      }
+    },
+    {
+      "beaconInterval": 100,
+      "bssid": "02:00:00:00:00:1a",
+      "countryCode": "CA",
+      "description": "<CWNetwork: 0x74bb3f5500> [ssid=(null), bssid=<redacted>, security=WPA2 Personal, rssi=-82, channel=<CWChannel: 0x74bb3f5f00> [channelNumber=132(5GHz), channelWidth={80MHz}, DFS], ibss=0]",
+      "fastestSupportedPHYMode": 6,
+      "ibss": false,
+      "noiseMeasurement": 0,
+      "phyMode": null,
+      "rssiValue": -82,
+      "scanRecord": {
+        "CAPABILITIES": 4369,
+        "CHANNEL": 132,
+        "CHANNEL_FLAGS": 1296,
+        "PHY_MODE": 400,
+        "RSN_IE": {
+          "IE_KEY_RSN_AUTHSELS": [
+            2
+          ],
+          "IE_KEY_RSN_CAPS": {
+            "GTKSA_REPLAY_COUNTERS": 1,
+            "MFP_CAPABLE": false,
+            "MFP_REQUIRED": false,
+            "NO_PAIRWISE": false,
+            "OCV": false,
+            "PRE_AUTH": false,
+            "PTKSA_REPLAY_COUNTERS": 16,
+            "RSN_CAPABILITIES": 12
+          },
+          "IE_KEY_RSN_MCIPHER": 4,
+          "IE_KEY_RSN_UCIPHERS": [
+            4
+          ],
+          "IE_KEY_RSN_VERSION": 1
+        }
+      },
+      "security": null,
+      "securityMode": 3,
+      "securityType": 128,
+      "ssid": null,
+      "wlanChannel": {
+        "channelBand": 2,
+        "channelNumber": 132,
+        "channelWidth": 3
+      }
+    },
+    {
+      "beaconInterval": 100,
+      "bssid": "02:00:00:00:00:1b",
+      "countryCode": "CA",
+      "description": "<CWNetwork: 0x74bb3f5680> [ssid=NET_0005, bssid=<redacted>, security=WPA2 Personal, rssi=-84, channel=<CWChannel: 0x74bb3f5f20> [channelNumber=52(5GHz), channelWidth={80MHz}, DFS], ibss=0]",
+      "fastestSupportedPHYMode": 6,
+      "ibss": false,
+      "noiseMeasurement": 0,
+      "phyMode": null,
+      "rssiValue": -84,
+      "scanRecord": {
+        "CAPABILITIES": 4369,
+        "CHANNEL": 52,
+        "CHANNEL_FLAGS": 1296,
+        "PHY_MODE": 400,
+        "RSN_IE": {
+          "IE_KEY_RSN_AUTHSELS": [
+            2
+          ],
+          "IE_KEY_RSN_CAPS": {
+            "GTKSA_REPLAY_COUNTERS": 1,
+            "MFP_CAPABLE": false,
+            "MFP_REQUIRED": false,
+            "NO_PAIRWISE": false,
+            "OCV": false,
+            "PRE_AUTH": false,
+            "PTKSA_REPLAY_COUNTERS": 16,
+            "RSN_CAPABILITIES": 12
+          },
+          "IE_KEY_RSN_MCIPHER": 4,
+          "IE_KEY_RSN_UCIPHERS": [
+            4
+          ],
+          "IE_KEY_RSN_VERSION": 1
+        }
+      },
+      "security": null,
+      "securityMode": 3,
+      "securityType": 128,
+      "ssid": "NET_0005",
+      "wlanChannel": {
+        "channelBand": 2,
+        "channelNumber": 52,
+        "channelWidth": 3
+      }
+    }
+  ],
+  "schema_version": 1
+}
