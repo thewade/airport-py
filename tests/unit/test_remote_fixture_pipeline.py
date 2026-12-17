@@ -7,7 +7,9 @@ from airport_repl.match import match_records
 from airport_repl.parse import parse_airport_scan, parse_configure_mac_scan
 
 
-FIXTURE_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "fixtures", "scans")
+FIXTURE_DIR = os.path.join(
+    os.path.dirname(os.path.dirname(__file__)), "fixtures", "scans"
+)
 
 
 def _read(name):
@@ -27,7 +29,9 @@ def test_remote_fixture_metadata_is_present():
 
 
 def test_remote_fixture_parse_and_match_pipeline():
-    airport_records = parse_airport_scan(_read("remote_2026-07-28_airport_sanitized.txt"))
+    airport_records = parse_airport_scan(
+        _read("remote_2026-07-28_airport_sanitized.txt")
+    )
     corewlan_records = parse_configure_mac_scan(
         _read("remote_2026-07-28_configure_mac_sanitized.txt")
     )["records"]

@@ -5,7 +5,9 @@ import os
 from airport_repl.probe import build_initial_mapping_report
 
 
-FIXTURE_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "fixtures", "scans")
+FIXTURE_DIR = os.path.join(
+    os.path.dirname(os.path.dirname(__file__)), "fixtures", "scans"
+)
 
 
 def _read(name):

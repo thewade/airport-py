@@ -337,7 +337,11 @@ class CoreWLANBackend(object):
             security_type = _call_maybe(network, "securityType")
             security_mode = _call_maybe(network, "securityMode")
             phy_mode = _call_maybe(network, "phyMode")
-            security_label, label_confidence, label_evidence_id = _airport_security_label(
+            (
+                security_label,
+                label_confidence,
+                label_evidence_id,
+            ) = _airport_security_label(
                 security_type,
                 security_mode,
                 security_text,

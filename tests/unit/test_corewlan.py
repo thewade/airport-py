@@ -110,14 +110,18 @@ def test_scan_retries_once_after_location_prompt(monkeypatch):
 
 
 def test_security_label_for_wpa2_aes_pattern():
-    label, confidence, evidence = corewlan._airport_security_label(128, 3, "WPA2 Personal")
+    label, confidence, evidence = corewlan._airport_security_label(
+        128, 3, "WPA2 Personal"
+    )
     assert label == "WPA2(PSK/AES/AES)"
     assert confidence == "supported"
     assert evidence == "OBS-0002"
 
 
 def test_security_label_for_transition_pattern():
-    label, confidence, evidence = corewlan._airport_security_label(4224, 3, "WPA2/WPA3 Personal")
+    label, confidence, evidence = corewlan._airport_security_label(
+        4224, 3, "WPA2/WPA3 Personal"
+    )
     assert label == "WPA2(PSK,SAE/AES/AES)"
     assert confidence == "supported"
     assert evidence == "OBS-0002"

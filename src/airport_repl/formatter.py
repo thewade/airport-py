@@ -62,7 +62,8 @@ def format_security_debug(records):
     lines = []
     lines.append("SECURITY DEBUG")
     lines.append(
-        "SSID                             BSSID             SECMODE TYPE  PHY  TYPE_HEX TYPE_BITS AIRPORT_LABEL"
+        "SSID                             BSSID             "
+        "SECMODE TYPE  PHY  TYPE_HEX TYPE_BITS AIRPORT_LABEL"
     )
 
     for record in records:

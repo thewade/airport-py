@@ -7,7 +7,9 @@ from airport_repl.parse import parse_airport_scan, parse_configure_mac_scan
 from airport_repl.report import mapping_rows, render_mapping_table
 
 
-FIXTURE_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "fixtures", "scans")
+FIXTURE_DIR = os.path.join(
+    os.path.dirname(os.path.dirname(__file__)), "fixtures", "scans"
+)
 
 
 def _read(name):
