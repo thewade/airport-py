@@ -8,8 +8,11 @@ cli -> formatter -> model
 probe -> corewlan
 probe -> parse -> match -> report
 system_airport -> subprocess compatibility helper
+capture -> corewlan (records_from_networks) -> model
 flags -> no platform dependencies
 ```
+
+`capture.py` saves raw CWNetwork selector values as JSON and replays them as stand-in objects, so live scans and replays share `corewlan.records_from_networks`.
 
 CoreWLAN objects must not leak into formatting. Formatting must be testable on Linux without PyObjC.
 

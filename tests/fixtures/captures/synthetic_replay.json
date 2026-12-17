@@ -1,0 +1,117 @@
+{
+  "kind": "corewlan-scan",
+  "metadata": {
+    "captured_utc": null,
+    "interface": "en0",
+    "machine": null,
+    "macos_version": null,
+    "note": "SYNTHETIC. Integer values are invented to exercise code paths (each branch of the security label mapping, missing values, hidden SSID). They are not evidence and must not be cited by observations or decoder rules.",
+    "pyobjc_version": null,
+    "python_version": null,
+    "sanitized": true,
+    "synthetic": true
+  },
+  "networks": [
+    {
+      "beaconInterval": 100,
+      "bssid": "02:00:00:00:00:01",
+      "countryCode": "US",
+      "description": "<CWNetwork: 0x0> [ssid=NET_0001, bssid=02:00:00:00:00:01, security=WPA2 Personal, rssi=-41, channel=<CWChannel: 0x0> [channelNumber=149], ibss=0]",
+      "fastestSupportedPHYMode": 4,
+      "ibss": false,
+      "noiseMeasurement": -92,
+      "phyMode": 4,
+      "rssiValue": -41,
+      "security": null,
+      "securityMode": 3,
+      "securityType": 128,
+      "ssid": "NET_0001",
+      "wlanChannel": {
+        "channelBand": 2,
+        "channelNumber": 149,
+        "channelWidth": 2
+      }
+    },
+    {
+      "beaconInterval": 100,
+      "bssid": "02:00:00:00:00:02",
+      "countryCode": "US",
+      "description": "<CWNetwork: 0x0> [ssid=NET_0002, bssid=02:00:00:00:00:02, security=WPA2/WPA3 Personal, rssi=-63, channel=<CWChannel: 0x0> [channelNumber=6], ibss=0]",
+      "fastestSupportedPHYMode": 4,
+      "ibss": false,
+      "noiseMeasurement": -92,
+      "phyMode": 4,
+      "rssiValue": -63,
+      "security": null,
+      "securityMode": 3,
+      "securityType": 4224,
+      "ssid": "NET_0002",
+      "wlanChannel": {
+        "channelBand": 1,
+        "channelNumber": 6,
+        "channelWidth": 1
+      }
+    },
+    {
+      "beaconInterval": 100,
+      "bssid": "02:00:00:00:00:03",
+      "countryCode": null,
+      "description": "<CWNetwork: 0x0> [ssid=NET_0003, bssid=02:00:00:00:00:03, security=Open, rssi=-70, channel=<CWChannel: 0x0> [channelNumber=11], ibss=0]",
+      "fastestSupportedPHYMode": 2,
+      "ibss": false,
+      "noiseMeasurement": -92,
+      "phyMode": 2,
+      "rssiValue": -70,
+      "security": null,
+      "securityMode": 0,
+      "securityType": 0,
+      "ssid": "NET_0003",
+      "wlanChannel": {
+        "channelBand": 1,
+        "channelNumber": 11,
+        "channelWidth": 1
+      }
+    },
+    {
+      "beaconInterval": 100,
+      "bssid": null,
+      "countryCode": "CA",
+      "description": "<CWNetwork: 0x0> [ssid=NET_0004, bssid=None, security=WEP, rssi=-80, channel=<CWChannel: 0x0> [channelNumber=36], ibss=0]",
+      "fastestSupportedPHYMode": 4,
+      "ibss": false,
+      "noiseMeasurement": -92,
+      "phyMode": 4,
+      "rssiValue": -80,
+      "security": null,
+      "securityMode": null,
+      "securityType": null,
+      "ssid": "NET_0004",
+      "wlanChannel": {
+        "channelBand": 2,
+        "channelNumber": 36,
+        "channelWidth": 1
+      }
+    },
+    {
+      "beaconInterval": 100,
+      "bssid": "02:00:00:00:00:05",
+      "countryCode": "US",
+      "description": "<CWNetwork: 0x0> [ssid=, bssid=02:00:00:00:00:05, security=WPA2 Personal, rssi=-88, channel=<CWChannel: 0x0> [channelNumber=1], ibss=0]",
+      "fastestSupportedPHYMode": 4,
+      "ibss": false,
+      "noiseMeasurement": -92,
+      "phyMode": 4,
+      "rssiValue": -88,
+      "security": null,
+      "securityMode": 3,
+      "securityType": 128,
+      "ssid": "",
+      "wlanChannel": {
+        "channelBand": 1,
+        "channelNumber": 1,
+        "channelWidth": 1
+      }
+    }
+  ],
+  "schema_version": 1
+}

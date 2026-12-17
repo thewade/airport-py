@@ -1,7 +1,7 @@
 """PyObjC/CoreWLAN acquisition boundary.
 
-Integrate the user's known-good sample scan here. Keep selector/version
-compatibility in this module and preserve every raw field used by research.
+Keep selector/version compatibility in this module and preserve every raw
+field used by research.
 """
 
 from __future__ import absolute_import
@@ -130,11 +130,6 @@ def _airport_security_label(security_type, security_mode, fallback_text):
     if text:
         return (text, "unknown", "OBS-UNMAPPED")
     return ("", "unknown", "OBS-UNMAPPED")
-
-
-def _channel_number(network_obj):
-    wlan_channel = _call_maybe(network_obj, "wlanChannel")
-    return _call_maybe(wlan_channel, "channelNumber")
 
 
 def _country_code(network_obj):
@@ -296,86 +291,103 @@ def _trigger_location_services_prompt(timeout_seconds=8):
     return True, "Location permission request attempted"
 
 
+def records_from_networks(networks):
+    """Normalize CWNetwork-like objects into NetworkRecord instances.
+
+    Shared by live CoreWLAN scans and replayed captures so both exercise the
+    same interpretation path.
+    """
+    records = []
+    if not networks:
+        return records
+
+    for network in networks:
+        ssid = _call_maybe(network, "ssid")
+        bssid = _call_maybe(network, "bssid")
+        rssi = _call_maybe(network, "rssiValue")
+        wlan_channel = _call_maybe(network, "wlanChannel")
+        channel_num = _call_maybe(wlan_channel, "channelNumber")
+        ht = _ht_flag(network)
+        country = _country_code(network)
+        security_text = _network_security_text(network)
+        security_type = _call_maybe(network, "securityType")
+        security_mode = _call_maybe(network, "securityMode")
+        phy_mode = _call_maybe(network, "phyMode")
+        (
+            security_label,
+            label_confidence,
+            label_evidence_id,
+        ) = _airport_security_label(
+            security_type,
+            security_mode,
+            security_text,
+        )
+
+        raw = {
+            "security_text": security_text,
+            "security_int": _call_maybe(network, "security"),
+            "security_type": security_type,
+            "security_mode": security_mode,
+            "phy_mode": phy_mode,
+            "noise": _call_maybe(network, "noiseMeasurement"),
+            "fastest_phy_mode": _call_maybe(network, "fastestSupportedPHYMode"),
+            "ibss": _call_maybe(network, "ibss"),
+            "channel_width": _call_maybe(wlan_channel, "channelWidth"),
+            "channel_band": _call_maybe(wlan_channel, "channelBand"),
+            "security_type_bits": bit_observation(security_type, width=16),
+            "security_mode_bits": bit_observation(security_mode, width=16),
+            "phy_mode_bits": bit_observation(phy_mode, width=16),
+            "security_airport_label": security_label,
+            "security_label_confidence": label_confidence,
+            "security_label_evidence_id": label_evidence_id,
+        }
+
+        records.append(
+            NetworkRecord(
+                ssid=ssid,
+                bssid=bssid,
+                rssi=rssi,
+                channel=channel_num,
+                ht=ht,
+                country_code=country,
+                security=[security_label] if security_label else [],
+                raw=raw,
+            )
+        )
+    return records
+
+
 class CoreWLANBackend(object):
     def __init__(self, interface_name=None):
         self.interface_name = interface_name
         self.framework = import_corewlan()
+        self.resolved_interface_name = None
+        self.location_prompt_note = None
 
-    def scan(self):
-        """Return a list of NetworkRecord instances.
+    def scan_networks(self):
+        """Return the raw CWNetwork objects from one scan.
 
-        This mirrors the known-good sample scan behavior and keeps raw values.
+        Retries once after a Location Services prompt when results look
+        permission-blocked.
         """
         cw_interface = self._resolve_interface()
         networks = _scan_networks(cw_interface)
-        records = self._records_from_networks(networks)
 
-        if _should_attempt_location_prompt(records):
+        if _should_attempt_location_prompt(records_from_networks(networks)):
             prompted, reason = _trigger_location_services_prompt()
             if prompted:
                 networks = _scan_networks(cw_interface)
-                records = self._records_from_networks(networks)
-                for record in records:
-                    record.raw["location_prompt_attempted"] = 1
-                    record.raw["location_prompt_note"] = reason
+                self.location_prompt_note = reason
 
-        return records
+        return list(networks or [])
 
-    def _records_from_networks(self, networks):
-        records = []
-        if not networks:
-            return records
-
-        for network in networks:
-            ssid = _call_maybe(network, "ssid")
-            bssid = _call_maybe(network, "bssid")
-            rssi = _call_maybe(network, "rssiValue")
-            channel_num = _channel_number(network)
-            ht = _ht_flag(network)
-            country = _country_code(network)
-            security_text = _network_security_text(network)
-            security_type = _call_maybe(network, "securityType")
-            security_mode = _call_maybe(network, "securityMode")
-            phy_mode = _call_maybe(network, "phyMode")
-            (
-                security_label,
-                label_confidence,
-                label_evidence_id,
-            ) = _airport_security_label(
-                security_type,
-                security_mode,
-                security_text,
-            )
-
-            raw = {
-                "security_text": security_text,
-                "security_int": _call_maybe(network, "security"),
-                "security_type": security_type,
-                "security_mode": security_mode,
-                "phy_mode": phy_mode,
-                "noise": _call_maybe(network, "noiseMeasurement"),
-                "fastest_phy_mode": _call_maybe(network, "fastestSupportedPHYMode"),
-                "ibss": _call_maybe(network, "ibss"),
-                "security_type_bits": bit_observation(security_type, width=16),
-                "security_mode_bits": bit_observation(security_mode, width=16),
-                "phy_mode_bits": bit_observation(phy_mode, width=16),
-                "security_airport_label": security_label,
-                "security_label_confidence": label_confidence,
-                "security_label_evidence_id": label_evidence_id,
-            }
-
-            records.append(
-                NetworkRecord(
-                    ssid=ssid,
-                    bssid=bssid,
-                    rssi=rssi,
-                    channel=channel_num,
-                    ht=ht,
-                    country_code=country,
-                    security=[security_label] if security_label else [],
-                    raw=raw,
-                )
-            )
+    def scan(self):
+        """Return a list of NetworkRecord instances that keep raw values."""
+        records = records_from_networks(self.scan_networks())
+        if self.location_prompt_note is not None:
+            for record in records:
+                record.raw["location_prompt_attempted"] = 1
+                record.raw["location_prompt_note"] = self.location_prompt_note
         return records
 
     def _resolve_interface(self):
@@ -390,6 +402,7 @@ class CoreWLANBackend(object):
                 raise CoreWLANUnavailable(
                     "Requested interface was not found: %s" % self.interface_name
                 )
+            self.resolved_interface_name = self.interface_name
             return interface_obj
 
         interface_names = cw_interface.interfaceNames()
@@ -398,4 +411,5 @@ class CoreWLANBackend(object):
         first_name = _first_item(interface_names)
         if first_name is None:
             raise CoreWLANUnavailable("No Wi-Fi interfaces were discovered")
+        self.resolved_interface_name = first_name
         return cw_interface.interfaceWithName_(first_name)

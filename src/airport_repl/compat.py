@@ -1,4 +1,4 @@
-"""Small compatibility helpers for Python 2.6 through current Python."""
+"""Small compatibility helpers for Python 2.7 through current Python."""
 
 from __future__ import absolute_import
 
@@ -26,6 +26,31 @@ def to_text(value, encoding="utf-8", errors="replace"):
     if isinstance(value, binary_type):
         return value.decode(encoding, errors)
     return text_type(value)
+
+
+def write_text(stream, text, encoding="utf-8"):
+    """Write text to a stream on Python 2 and 3.
+
+    Python 2 byte streams (sys.stdout when piped) raise UnicodeEncodeError for
+    non-ASCII unicode, so encode explicitly there. Text streams (io.StringIO,
+    Python 3 stdio) receive text unchanged.
+    """
+    text = to_text(text)
+    if PY2 and not _accepts_unicode(stream):
+        stream.write(text.encode(encoding, "replace"))
+    else:
+        stream.write(text)
+
+
+def _accepts_unicode(stream):
+    # io.TextIOBase subclasses (including io.StringIO) require unicode on
+    # Python 2; classic file objects and StringIO.StringIO take bytes.
+    try:
+        import io
+
+        return isinstance(stream, io.TextIOBase)
+    except Exception:
+        return False
 
 
 def check_output(command, env=None):

@@ -1,5 +1,9 @@
 from __future__ import absolute_import
 
+import unittest
+
+from _support import Patcher
+
 from airport_repl import corewlan
 
 
@@ -50,85 +54,123 @@ class _FakeChannel(object):
         return self._channel
 
 
-def test_should_attempt_location_prompt_for_missing_ssid_on_14_plus():
-    records = [corewlan.NetworkRecord(ssid="", bssid="")]
-    assert corewlan._should_attempt_location_prompt(records, (14, 0))
+class LocationPromptHeuristicTests(unittest.TestCase):
+    def test_missing_ssid_on_14_plus_prompts(self):
+        records = [corewlan.NetworkRecord(ssid="", bssid="")]
+        self.assertTrue(corewlan._should_attempt_location_prompt(records, (14, 0)))
+
+    def test_missing_bssid_on_13_plus_prompts(self):
+        records = [corewlan.NetworkRecord(ssid="Cafe", bssid="")]
+        self.assertTrue(corewlan._should_attempt_location_prompt(records, (13, 0)))
+
+    def test_missing_bssid_on_10_15_does_not_prompt(self):
+        records = [corewlan.NetworkRecord(ssid="Cafe", bssid="")]
+        self.assertFalse(
+            corewlan._should_attempt_location_prompt(records, (10, 15, 8))
+        )
 
 
-def test_should_attempt_location_prompt_for_missing_bssid_on_13_plus():
-    records = [corewlan.NetworkRecord(ssid="Cafe", bssid="")]
-    assert corewlan._should_attempt_location_prompt(records, (13, 0))
+class _FakeInterface(object):
+    pass
 
 
-def test_should_not_attempt_location_prompt_for_missing_bssid_on_10_15():
-    records = [corewlan.NetworkRecord(ssid="Cafe", bssid="")]
-    assert not corewlan._should_attempt_location_prompt(records, (10, 15, 8))
+class _FakeCWInterface(object):
+    @staticmethod
+    def interfaceNames():
+        return ["en0"]
+
+    @staticmethod
+    def interfaceWithName_(name):
+        if name != "en0":
+            return None
+        return _FakeInterface()
 
 
-def test_scan_retries_once_after_location_prompt(monkeypatch):
-    class _FakeInterface(object):
-        pass
-
-    class _FakeCWInterface(object):
-        @staticmethod
-        def interfaceNames():
-            return ["en0"]
-
-        @staticmethod
-        def interfaceWithName_(name):
-            assert name == "en0"
-            return _FakeInterface()
-
-    class _FakeFramework(object):
-        CWInterface = _FakeCWInterface
-
-    scan_calls = {"count": 0}
-
-    def _fake_scan_networks(interface_obj):
-        del interface_obj
-        scan_calls["count"] += 1
-        if scan_calls["count"] == 1:
-            return [_FakeNetwork(ssid="", bssid="")]
-        return [_FakeNetwork(ssid="Recovered", bssid="00:11:22:33:44:55")]
-
-    monkeypatch.setattr(corewlan, "import_corewlan", lambda: _FakeFramework)
-    monkeypatch.setattr(corewlan, "_scan_networks", _fake_scan_networks)
-    monkeypatch.setattr(corewlan, "_should_attempt_location_prompt", lambda r: True)
-    monkeypatch.setattr(
-        corewlan,
-        "_trigger_location_services_prompt",
-        lambda timeout_seconds=8: (True, "Location permission request attempted"),
-    )
-
-    backend = corewlan.CoreWLANBackend()
-    records = backend.scan()
-
-    assert scan_calls["count"] == 2
-    assert len(records) == 1
-    assert records[0].ssid == "Recovered"
-    assert records[0].raw["location_prompt_attempted"] == 1
+class _FakeFramework(object):
+    CWInterface = _FakeCWInterface
 
 
-def test_security_label_for_wpa2_aes_pattern():
-    label, confidence, evidence = corewlan._airport_security_label(
-        128, 3, "WPA2 Personal"
-    )
-    assert label == "WPA2(PSK/AES/AES)"
-    assert confidence == "supported"
-    assert evidence == "OBS-0002"
+class BackendScanTests(unittest.TestCase):
+    def setUp(self):
+        self.patcher = Patcher()
+        self.patcher.setattr(corewlan, "import_corewlan", lambda: _FakeFramework)
+
+    def tearDown(self):
+        self.patcher.restore()
+
+    def test_scan_retries_once_after_location_prompt(self):
+        scan_calls = {"count": 0}
+
+        def _fake_scan_networks(interface_obj):
+            scan_calls["count"] += 1
+            if scan_calls["count"] == 1:
+                return [_FakeNetwork(ssid="", bssid="")]
+            return [_FakeNetwork(ssid="Recovered", bssid="00:11:22:33:44:55")]
+
+        self.patcher.setattr(corewlan, "_scan_networks", _fake_scan_networks)
+        self.patcher.setattr(
+            corewlan, "_should_attempt_location_prompt", lambda records: True
+        )
+        self.patcher.setattr(
+            corewlan,
+            "_trigger_location_services_prompt",
+            lambda timeout_seconds=8: (True, "Location permission request attempted"),
+        )
+
+        backend = corewlan.CoreWLANBackend()
+        records = backend.scan()
+
+        self.assertEqual(scan_calls["count"], 2)
+        self.assertEqual(len(records), 1)
+        self.assertEqual(records[0].ssid, "Recovered")
+        self.assertEqual(records[0].raw["location_prompt_attempted"], 1)
+        self.assertEqual(backend.resolved_interface_name, "en0")
+
+    def test_unknown_interface_raises(self):
+        backend = corewlan.CoreWLANBackend("en9")
+        self.assertRaises(corewlan.CoreWLANUnavailable, backend.scan)
 
 
-def test_security_label_for_transition_pattern():
-    label, confidence, evidence = corewlan._airport_security_label(
-        4224, 3, "WPA2/WPA3 Personal"
-    )
-    assert label == "WPA2(PSK,SAE/AES/AES)"
-    assert confidence == "supported"
-    assert evidence == "OBS-0002"
+class RecordsFromNetworksTests(unittest.TestCase):
+    def test_normalizes_fields_and_keeps_raw_values(self):
+        records = corewlan.records_from_networks(
+            [_FakeNetwork(ssid="Cafe", bssid="02:00:00:00:00:01", channel=36)]
+        )
+        record = records[0]
+        self.assertEqual(record.ssid, "Cafe")
+        self.assertEqual(record.channel, 36)
+        self.assertEqual(record.ht, "Y")
+        self.assertEqual(record.country_code, "US")
+        self.assertEqual(record.raw["security_int"], 4)
+        self.assertEqual(record.raw["security_text"], "WPA2")
+        self.assertEqual(record.raw["noise"], -90)
+
+    def test_empty_scan_returns_no_records(self):
+        self.assertEqual(corewlan.records_from_networks(None), [])
+        self.assertEqual(corewlan.records_from_networks([]), [])
 
 
-def test_security_label_falls_back_for_unmapped_value():
-    label, confidence, evidence = corewlan._airport_security_label(None, None, "WEP")
-    assert label == "WEP"
-    assert confidence == "unknown"
-    assert evidence == "OBS-UNMAPPED"
+class SecurityLabelTests(unittest.TestCase):
+    def test_wpa2_aes_pattern(self):
+        label, confidence, evidence = corewlan._airport_security_label(
+            128, 3, "WPA2 Personal"
+        )
+        self.assertEqual(label, "WPA2(PSK/AES/AES)")
+        self.assertEqual(confidence, "supported")
+        self.assertEqual(evidence, "OBS-0002")
+
+    def test_transition_pattern(self):
+        label, confidence, evidence = corewlan._airport_security_label(
+            4224, 3, "WPA2/WPA3 Personal"
+        )
+        self.assertEqual(label, "WPA2(PSK,SAE/AES/AES)")
+        self.assertEqual(confidence, "supported")
+        self.assertEqual(evidence, "OBS-0002")
+
+    def test_falls_back_for_unmapped_value(self):
+        label, confidence, evidence = corewlan._airport_security_label(
+            None, None, "WEP"
+        )
+        self.assertEqual(label, "WEP")
+        self.assertEqual(confidence, "unknown")
+        self.assertEqual(evidence, "OBS-UNMAPPED")
