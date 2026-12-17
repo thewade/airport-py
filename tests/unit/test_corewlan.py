@@ -54,6 +54,19 @@ class _FakeChannel(object):
         return self._channel
 
 
+class LocationGateTests(unittest.TestCase):
+    def test_gated_from_13(self):
+        self.assertTrue(corewlan.location_gated((13, 0)))
+        self.assertTrue(corewlan.location_gated((27, 2, 1)))
+
+    def test_not_gated_before_13(self):
+        self.assertFalse(corewlan.location_gated((12, 7)))
+        self.assertFalse(corewlan.location_gated((10, 15, 8)))
+
+    def test_unknown_version_not_gated(self):
+        self.assertFalse(corewlan.location_gated(()))
+
+
 class LocationPromptHeuristicTests(unittest.TestCase):
     def test_missing_ssid_on_14_plus_prompts(self):
         records = [corewlan.NetworkRecord(ssid="", bssid="")]
@@ -112,6 +125,9 @@ class BackendScanTests(unittest.TestCase):
             corewlan, "_should_attempt_location_prompt", lambda records: True
         )
         self.patcher.setattr(
+            corewlan, "interpreter_bundle_id", lambda: "org.python.python"
+        )
+        self.patcher.setattr(
             corewlan,
             "_trigger_location_services_prompt",
             lambda timeout_seconds=8: (True, "Location permission request attempted"),
@@ -125,6 +141,31 @@ class BackendScanTests(unittest.TestCase):
         self.assertEqual(records[0].ssid, "Recovered")
         self.assertEqual(records[0].raw["location_prompt_attempted"], 1)
         self.assertEqual(backend.resolved_interface_name, "en0")
+
+    def test_scan_skips_prompt_when_python_is_not_an_app(self):
+        scan_calls = {"count": 0}
+
+        def _fake_scan_networks(interface_obj):
+            scan_calls["count"] += 1
+            return [_FakeNetwork(ssid="", bssid="")]
+
+        def _fail_prompt(timeout_seconds=8):
+            raise AssertionError("prompt must not be attempted")
+
+        self.patcher.setattr(corewlan, "_scan_networks", _fake_scan_networks)
+        self.patcher.setattr(
+            corewlan, "_should_attempt_location_prompt", lambda records: True
+        )
+        self.patcher.setattr(corewlan, "interpreter_bundle_id", lambda: "")
+        self.patcher.setattr(
+            corewlan, "_trigger_location_services_prompt", _fail_prompt
+        )
+
+        backend = corewlan.CoreWLANBackend()
+        records = backend.scan()
+
+        self.assertEqual(scan_calls["count"], 1)
+        self.assertNotIn("location_prompt_attempted", records[0].raw)
 
     def test_unknown_interface_raises(self):
         backend = corewlan.CoreWLANBackend("en9")
