@@ -196,6 +196,40 @@ def _empty_text(value):
         return False
 
 
+# From these macOS versions CoreWLAN withholds BSSIDs / SSIDs unless the
+# process holds Location Services authorization.
+BSSID_REDACTION_VERSION = (13, 0)
+SSID_REDACTION_VERSION = (14, 0)
+
+
+def location_gated(mac_version=None):
+    """True when this macOS withholds scan identifiers without Location access."""
+    if mac_version is None:
+        mac_version = _mac_version_tuple()
+    return _version_at_least(mac_version, BSSID_REDACTION_VERSION)
+
+
+def interpreter_bundle_id():
+    """Return the running Python's app bundle identifier.
+
+    Framework builds (python.org installers, Homebrew, Apple's Command Line
+    Tools) run as Python.app and have one; Location Services can authorize
+    only such processes. Returns "" when the interpreter is not an app (for
+    example uv-managed python-build-standalone) and None when unknown.
+    """
+    try:
+        from Foundation import NSBundle
+    except ImportError:
+        return None
+    try:
+        bundle_id = NSBundle.mainBundle().bundleIdentifier()
+    except Exception:
+        return None
+    if not bundle_id:
+        return ""
+    return str(bundle_id)
+
+
 def _should_attempt_location_prompt(records, mac_version=None):
     if not records:
         return False
@@ -215,38 +249,90 @@ def _should_attempt_location_prompt(records, mac_version=None):
 
     # On newer systems, fully empty SSID/BSSID scans are commonly caused by
     # missing location permission and can often be recovered after prompting.
-    if missing_ssid == total and _version_at_least(mac_version, (14, 0)):
+    if missing_ssid == total and _version_at_least(
+        mac_version, SSID_REDACTION_VERSION
+    ):
         return True
 
-    if missing_bssid == total and _version_at_least(mac_version, (13, 0)):
+    if missing_bssid == total and _version_at_least(
+        mac_version, BSSID_REDACTION_VERSION
+    ):
         return True
 
     return False
 
 
 def _authorization_status(location_manager, core_location):
-    try:
-        manager_class = getattr(core_location, "CLLocationManager")
-    except Exception:
-        manager_class = None
-
-    if manager_class is not None:
-        try:
-            return manager_class.authorizationStatus()
-        except Exception:
-            pass
-
+    # Prefer the instance property (macOS 11+); the class method is deprecated.
     try:
         return location_manager.authorizationStatus()
+    except Exception:
+        pass
+
+    try:
+        return getattr(core_location, "CLLocationManager").authorizationStatus()
     except Exception:
         return None
 
 
-def _trigger_location_services_prompt(timeout_seconds=8):
+class _Namespace(object):
+    def __init__(self, values):
+        self.__dict__.update(values)
+
+
+def load_corelocation():
+    """Return an object exposing CLLocationManager, or None.
+
+    Prefers the pyobjc-framework-CoreLocation bindings when installed and
+    otherwise loads the system framework through pyobjc-core, so no extra
+    dependency is needed just to request authorization.
+    """
     try:
         import CoreLocation
+
+        return CoreLocation
     except ImportError:
+        pass
+    try:
+        import objc
+    except ImportError:
+        return None
+    module_globals = {}
+    try:
+        objc.loadBundle(
+            "CoreLocation",
+            bundle_path="/System/Library/Frameworks/CoreLocation.framework",
+            module_globals=module_globals,
+        )
+    except Exception:
+        return None
+    if "CLLocationManager" not in module_globals:
+        return None
+    return _Namespace(module_globals)
+
+
+def spin_run_loop(seconds):
+    """Run the current NSRunLoop so CoreLocation can deliver callbacks.
+
+    CLLocationManager reports its real authorization status (and shows a
+    prompt) only after the run loop has processed locationd's reply; a plain
+    time.sleep() never lets that happen.
+    """
+    try:
+        from Foundation import NSDate, NSRunLoop
+    except ImportError:
+        time.sleep(seconds)
+        return
+    NSRunLoop.currentRunLoop().runUntilDate_(
+        NSDate.dateWithTimeIntervalSinceNow_(seconds)
+    )
+
+
+def _trigger_location_services_prompt(timeout_seconds=8):
+    core_location = load_corelocation()
+    if core_location is None:
         return False, "CoreLocation framework is unavailable"
+    CoreLocation = core_location
 
     try:
         manager = CoreLocation.CLLocationManager.alloc().init()
@@ -282,7 +368,7 @@ def _trigger_location_services_prompt(timeout_seconds=8):
             except Exception:
                 pass
             return True, "Location permission granted"
-        time.sleep(1)
+        spin_run_loop(0.5)
 
     try:
         manager.stopUpdatingLocation()
@@ -374,6 +460,10 @@ class CoreWLANBackend(object):
         networks = _scan_networks(cw_interface)
 
         if _should_attempt_location_prompt(records_from_networks(networks)):
+            if interpreter_bundle_id() == "":
+                # Not an app bundle: locationd cannot register this process,
+                # so a prompt can never appear. Skip the wait.
+                return list(networks or [])
             prompted, reason = _trigger_location_services_prompt()
             if prompted:
                 networks = _scan_networks(cw_interface)

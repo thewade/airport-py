@@ -43,6 +43,12 @@ dev = [
 ]
 
 [tool.uv]
+# Prefer system Pythons, fall back to uv-managed. On macOS 13+ CoreWLAN
+# withholds SSIDs/BSSIDs unless Location Services authorizes the process, and
+# only app-bundle (framework) Pythons can be authorized: python.org, Homebrew,
+# /usr/bin/python3. uv-managed Pythons are not apps. `uvx` ignores this file;
+# pass --no-managed-python there.
+python-preference = "system"
 environments = ["sys_platform == 'darwin' or sys_platform == 'linux'"]
 default-groups = ["dev"]
 

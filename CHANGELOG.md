@@ -8,3 +8,6 @@
 - Added raw CoreWLAN captures: `--save-capture`, `--replay`, and `tools/sanitize_capture.py`.
 - Raw record data now includes `channel_width` and `channel_band`.
 - CLI writes UTF-8 explicitly on Python 2 so non-ASCII SSIDs survive piped output.
+- Location Services: on macOS 13+ only app-bundle (framework) Pythons can be authorized to see SSIDs/BSSIDs. uv now prefers system Pythons (`[tool.uv] python-preference = "system"`). `airport-scan` checks whether its Python is an app and, if not, skips the futile authorization request and says so. `uvx` users on macOS 13+ should pass `--no-managed-python`.
+- The CoreLocation authorization request now works without `pyobjc-framework-CoreLocation` (it loads the framework through pyobjc-core) and runs the run loop, so the prompt and the real authorization status can arrive.
+- Added `--location-diagnostics`, and a stderr warning when every SSID and BSSID in a live scan is blank that names the cause.

@@ -9,6 +9,8 @@ from optparse import OptionParser
 from airport_repl import __version__
 from airport_repl.compat import write_text
 from airport_repl.corewlan import CoreWLANBackend, records_from_networks
+from airport_repl.corewlan import _empty_text, _scan_networks
+from airport_repl.corewlan import interpreter_bundle_id, location_gated
 from airport_repl.formatter import format_records, format_security_debug
 
 
@@ -53,7 +55,45 @@ def build_parser():
             "(contains real SSIDs/BSSIDs; keep under captures/private/)"
         ),
     )
+    parser.add_option(
+        "--location-diagnostics",
+        action="store_true",
+        dest="location_diagnostics",
+        default=False,
+        help=(
+            "report interpreter identity, code signature, Location Services "
+            "authorization and whether scans expose SSID/BSSID"
+        ),
+    )
     return parser
+
+
+def _run_location_diagnostics(options):
+    from airport_repl import diagnostics
+
+    try:
+        backend = CoreWLANBackend(options.interface_name)
+    except Exception as error:
+        sys.stderr.write("diagnostics failed: %s\n" % error)
+        return 1
+
+    def scan_networks():
+        # Plain scan without the prompt-and-retry path, to show the raw state.
+        return _scan_networks(backend._resolve_interface())
+
+    def write(text):
+        write_text(sys.stdout, text)
+
+    return diagnostics.run(scan_networks, write)
+
+
+def _all_identifiers_blank(records):
+    if not records:
+        return False
+    for record in records:
+        if not _empty_text(record.ssid) or not _empty_text(record.bssid):
+            return False
+    return True
 
 
 def _make_backend(options):
@@ -88,6 +128,10 @@ def main(argv=None):
         parser.error("unexpected arguments: %s" % " ".join(arguments))
     if options.replay_path and options.interface_name:
         parser.error("--interface cannot be combined with --replay")
+    if options.location_diagnostics:
+        if options.replay_path:
+            parser.error("--location-diagnostics cannot be combined with --replay")
+        return _run_location_diagnostics(options)
 
     try:
         backend = _make_backend(options)
@@ -100,6 +144,15 @@ def main(argv=None):
     except Exception as error:
         sys.stderr.write("scan failed: %s\n" % error)
         return 1
+
+    if not options.replay_path and _all_identifiers_blank(records):
+        from airport_repl.diagnostics import blank_scan_warning
+
+        sys.stderr.write(
+            blank_scan_warning(
+                interpreter_bundle_id(), sys.executable, location_gated()
+            )
+        )
 
     if options.as_json:
         text = json.dumps(
