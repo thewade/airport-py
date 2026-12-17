@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-# This file must remain executable by Python 2.6.
+# This file must remain executable by Python 2.7.
 
 from __future__ import absolute_import
 
@@ -25,13 +25,12 @@ setup(
     install_requires=[
         "pyobjc-framework-CoreWLAN; sys_platform == 'darwin'",
     ],
-    python_requires=">=2.6",
+    python_requires=">=2.7",
     classifiers=[
         "Development Status :: 2 - Pre-Alpha",
         "Environment :: Console",
         "Operating System :: MacOS :: MacOS X",
         "Programming Language :: Python :: 2",
-        "Programming Language :: Python :: 2.6",
         "Programming Language :: Python :: 2.7",
         "Programming Language :: Python :: 3",
         "Topic :: System :: Networking",
