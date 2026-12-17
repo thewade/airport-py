@@ -14,3 +14,4 @@
 - CHANNEL prints 40 MHz channels as `N,+1`/`N,-1`, as Apple did (OBS-0004). `NetworkRecord.channel` is now that text; the number is in `raw["channel_number"]`.
 - Captures record an allowlisted, non-identifying subset of the scan record. Added a sanitized macOS 27.2.1 capture fixture.
 - Added `--location-diagnostics`, and a stderr warning when every SSID and BSSID in a live scan is blank that names the cause.
+- Added `--collect-evidence DIR`: an evidence bundle with Apple `airport -s` before and after a CoreWLAN capture, this project's rendering, host metadata and per-step status. Unsanitized captures keep the whole `scanRecord` and raw IEs (NSData now becomes hex). `--sanitize` (also for `--save-capture`) uses one pseudonym map for the capture and the `airport -s` text. Added `tools/build_pyz.py` (single-file zipapp, builds and runs on Python 2.7) and `tools/collect_evidence_over_ssh.sh`. `/usr/local/bin/airport` is now searched for the Apple command.

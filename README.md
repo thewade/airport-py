@@ -12,6 +12,11 @@ This bootstrap repository intentionally separates:
 
 Read [`instructions.md`](instructions.md) before development.
 
+> **Helping with testing on an older Mac?** Follow
+> [Collecting Wi-Fi evidence from your Mac](docs/collecting-evidence.md).
+> It needs no checkout or install, just the `airport-scan.pyz` file you
+> were sent.
+
 ## Install and run (end-user)
 
 Run directly from this checkout with `uvx`. On macOS 13 and later, pass
@@ -154,5 +159,61 @@ uv run python tools/sanitize_capture.py captures/private/scan.json tests/fixture
 ```
 
 Exact output is pinned by golden files in `tests/golden/`, taken from real `airport -s` output.
+
+Or sanitize while saving: `--save-capture PATH --sanitize`.
+
+## Collecting evidence on other Macs
+
+Step-by-step instructions for the person running the collection, written
+for non-developers, are in
+[docs/collecting-evidence.md](docs/collecting-evidence.md). Send them that
+link together with `dist/airport-scan.pyz` (built as shown below). This
+section is the maintainer reference.
+
+`--collect-evidence DIR` gathers everything needed to analyze a Mac later,
+offline. It writes a new bundle directory inside `DIR` and prints its path:
+
+| File | Contents |
+|---|---|
+| `airport_s.before.txt`, `airport_s.after.txt` | Apple `airport -s`, run immediately before and after the CoreWLAN scan (when the command exists). If the two differ, the networks changed during the capture. |
+| `capture.json` | Raw CoreWLAN capture; replay it with `--replay` |
+| `airport_repl.txt` | This project's rendering of `capture.json` |
+| `system_profiler_airport.txt` | Wi-Fi card, firmware and supported modes (unsanitized only) |
+| `metadata.json` | macOS version and build, hardware model, Python, PyObjC, interface, Location Services state, and the status, timing and error of each step |
+| `errors.txt` | Tracebacks and command failures, if any |
+
+A failed step (no PyObjC, a selector missing on that macOS) is recorded and
+collection continues, because the failure is evidence too. Exit status is 0
+when every step succeeded, 3 when the bundle was written but a step failed,
+and 1 when no bundle could be written.
+
+Bundles are unsanitized by default. They contain real SSIDs and BSSIDs, and
+the capture keeps each network's whole `scanRecord` and raw information
+elements (hex) under `private`. `--sanitize` replaces SSIDs and BSSIDs with
+the same pseudonyms in every file of the bundle, keeps `airport -s` column
+widths and BSSID octet style, and leaves out `private`, the system profiler
+report, the host name and home-directory paths. Review a sanitized bundle
+before sharing it. `--note TEXT` records what was changed for a controlled
+experiment, and `--archive` also writes a `.tar.gz`.
+
+Nothing needs installing on the target Mac. Build a single-file zipapp and
+copy it over:
+
+```sh
+python3 tools/build_pyz.py              # writes dist/airport-scan.pyz
+# on the target Mac, macOS 10.7-12.2 (Apple's Python 2.7 includes PyObjC):
+/usr/bin/python2.7 airport-scan.pyz --collect-evidence ~/Desktop --archive
+```
+
+Use the absolute interpreter path: a Homebrew or pyenv `python2.7` usually
+lacks PyObjC. macOS 12.3 and later have no Python 2; use `/usr/bin/python3`
+after `pip install --user pyobjc-framework-CoreWLAN` (see the guide).
+
+Over SSH, this builds the zipapp, collects on the remote Mac and copies the
+bundle into `captures/private/evidence/`:
+
+```sh
+PYTHON=python2.7 tools/collect_evidence_over_ssh.sh user@old-mac --note "baseline"
+```
 
 The names and repository URLs are placeholders until the public project is created.

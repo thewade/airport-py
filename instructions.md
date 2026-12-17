@@ -29,7 +29,7 @@ Use a current Python supported by `uv`. The project metadata declares Python 2.7
 
 `uv` cannot install or run Python 2, so Python 2.7 comes from `pyenv install 2.7.18` locally and from the `python:2.7.18-slim` container in CI. `tools/run_py27_tests.sh` runs every unit test plus CLI replay smoke checks on 2.7; it needs only the standard library.
 
-Without a Mac that has Apple's `airport` binary, develop against fixtures: golden files in `tests/golden/`, and raw CoreWLAN captures replayed with `airport-scan --replay CAPTURE`. On a Mac with working CoreWLAN, `airport-scan --save-capture captures/private/NAME.json` records a capture; sanitize it with `tools/sanitize_capture.py` before committing.
+Without a Mac that has Apple's `airport` binary, develop against fixtures: golden files in `tests/golden/`, and raw CoreWLAN captures replayed with `airport-scan --replay CAPTURE`. On a Mac with working CoreWLAN, `airport-scan --save-capture captures/private/NAME.json` records a capture; sanitize it with `tools/sanitize_capture.py` before committing. To gather evidence from another Mac for offline analysis, use `airport-scan --collect-evidence DIR` (optionally `--sanitize`), run from the zipapp built by `tools/build_pyz.py` or through `tools/collect_evidence_over_ssh.sh`; see the README.
 
 ### Python 2 source rules
 
