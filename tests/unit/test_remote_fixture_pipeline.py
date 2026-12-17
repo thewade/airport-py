@@ -1,44 +1,31 @@
 from __future__ import absolute_import
 
 import json
-import os
+import unittest
+
+from _support import read_scan_fixture
 
 from airport_repl.match import match_records
 from airport_repl.parse import parse_airport_scan, parse_configure_mac_scan
 
 
-FIXTURE_DIR = os.path.join(
-    os.path.dirname(os.path.dirname(__file__)), "fixtures", "scans"
-)
+class RemoteFixturePipelineTests(unittest.TestCase):
+    def test_metadata_is_present(self):
+        metadata = json.loads(read_scan_fixture("remote_2026-07-28_metadata.json"))
+        self.assertEqual(metadata["host"], "wades-mbp")
+        self.assertEqual(metadata["interface"], "en0")
 
+    def test_parse_and_match_pipeline(self):
+        airport_records = parse_airport_scan(
+            read_scan_fixture("remote_2026-07-28_airport_sanitized.txt")
+        )
+        corewlan_records = parse_configure_mac_scan(
+            read_scan_fixture("remote_2026-07-28_configure_mac_sanitized.txt")
+        )["records"]
 
-def _read(name):
-    path = os.path.join(FIXTURE_DIR, name)
-    handle = open(path, "r")
-    try:
-        return handle.read()
-    finally:
-        handle.close()
+        matched = match_records(airport_records, corewlan_records)
 
-
-def test_remote_fixture_metadata_is_present():
-    metadata_text = _read("remote_2026-07-28_metadata.json")
-    metadata = json.loads(metadata_text)
-    assert metadata["host"] == "wades-mbp"
-    assert metadata["interface"] == "en0"
-
-
-def test_remote_fixture_parse_and_match_pipeline():
-    airport_records = parse_airport_scan(
-        _read("remote_2026-07-28_airport_sanitized.txt")
-    )
-    corewlan_records = parse_configure_mac_scan(
-        _read("remote_2026-07-28_configure_mac_sanitized.txt")
-    )["records"]
-
-    matched = match_records(airport_records, corewlan_records)
-
-    assert len(airport_records) >= 10
-    assert len(corewlan_records) >= 20
-    assert len(matched["matches"]) >= 10
-    assert matched["only_airport"]
+        self.assertTrue(len(airport_records) >= 10)
+        self.assertTrue(len(corewlan_records) >= 20)
+        self.assertTrue(len(matched["matches"]) >= 10)
+        self.assertTrue(matched["only_airport"])

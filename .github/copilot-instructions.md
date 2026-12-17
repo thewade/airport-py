@@ -1,8 +1,9 @@
 # Copilot instructions
 
 - Read `instructions.md` before changing code.
-- Runtime code in `src/airport_repl/` must remain compatible with Python 2.6.
-- Do not use annotations, f-strings, comprehensions unavailable in 2.6, `argparse`, `pathlib`, dataclasses, enums, or modern-only standard-library APIs.
+- Runtime code in `src/airport_repl/` must remain compatible with Python 2.7 (syntax rules follow the stricter 2.6 subset; see `instructions.md`).
+- Write tests as `unittest.TestCase` classes without pytest fixtures so they also run on Python 2.7.
+- Do not use annotations, f-strings, dict/set comprehensions, set literals, `argparse`, `pathlib`, dataclasses, enums, or modern-only standard-library APIs.
 - Keep CoreWLAN/PyObjC calls in `corewlan.py` or explicit read-only probes in `probe.py`.
 - Preserve raw integer fields; decoded labels are additional data, never replacements.
 - Undocumented meanings require an observation ID and confidence level.

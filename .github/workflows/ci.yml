@@ -21,3 +21,13 @@ jobs:
       - run: uv run pytest
       - run: uv run ruff check src tests tools
       - run: uv build --no-sources
+
+  python27:
+    # uv cannot provide Python 2, so run the stdlib-only unit tests and CLI
+    # replay smoke checks inside the official python:2.7 image.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: >-
+          docker run --rm -v "$PWD:/src" -w /src -e PY27=python2.7
+          python:2.7.18-slim sh tools/run_py27_tests.sh

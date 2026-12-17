@@ -1,0 +1,161 @@
+{
+  "schema_version": 1,
+  "source": "tests/fixtures/scans/remote_2026-07-28_airport_sanitized.txt",
+  "note": "Field values transcribed from Apple airport -s output on macOS 10.15.8 (19H2036). The expected text is that output verbatim. Reviewed artifact: do not regenerate from the formatter.",
+  "records": [
+    {
+      "ssid": "NET_ALPHA",
+      "bssid": "02:00:00:00:00:01",
+      "rssi": -26,
+      "channel": "6",
+      "ht": "Y",
+      "country_code": "CA",
+      "security": [
+        "WPA2(PSK,SAE/AES/AES)"
+      ]
+    },
+    {
+      "ssid": "NET_BRAVO",
+      "bssid": "02:00:00:00:00:02",
+      "rssi": -50,
+      "channel": "124",
+      "ht": "Y",
+      "country_code": "US",
+      "security": [
+        "WPA2(PSK,SAE/AES/AES)"
+      ]
+    },
+    {
+      "ssid": "NET_CHARLIE",
+      "bssid": "02:00:00:00:00:03",
+      "rssi": -50,
+      "channel": "153",
+      "ht": "Y",
+      "country_code": "--",
+      "security": [
+        "WPA2(PSK/AES/AES)"
+      ]
+    },
+    {
+      "ssid": "NET_DELTA",
+      "bssid": "02:00:00:00:00:04",
+      "rssi": -72,
+      "channel": "11",
+      "ht": "Y",
+      "country_code": "--",
+      "security": [
+        "WPA2(PSK/AES/AES)"
+      ]
+    },
+    {
+      "ssid": "NET_ECHO",
+      "bssid": "02:00:00:00:00:05",
+      "rssi": -80,
+      "channel": "140",
+      "ht": "Y",
+      "country_code": "CA",
+      "security": [
+        "WPA2(PSK,SAE/AES/AES)"
+      ]
+    },
+    {
+      "ssid": "NET_FOXTROT",
+      "bssid": "02:00:00:00:00:06",
+      "rssi": -39,
+      "channel": "11",
+      "ht": "Y",
+      "country_code": "CA",
+      "security": [
+        "WPA2(PSK/AES/AES)"
+      ]
+    },
+    {
+      "ssid": "NET_GOLF",
+      "bssid": "02:00:00:00:00:07",
+      "rssi": -58,
+      "channel": "11",
+      "ht": "Y",
+      "country_code": "CA",
+      "security": [
+        "WPA2(PSK/AES/AES)"
+      ]
+    },
+    {
+      "ssid": "NET_HOTEL",
+      "bssid": "02:00:00:00:00:08",
+      "rssi": -65,
+      "channel": "6",
+      "ht": "Y",
+      "country_code": "CA",
+      "security": [
+        "WPA2(PSK/AES/AES)"
+      ]
+    },
+    {
+      "ssid": "NET_INDIA",
+      "bssid": "02:00:00:00:00:09",
+      "rssi": -54,
+      "channel": "1",
+      "ht": "Y",
+      "country_code": "CA",
+      "security": [
+        "WPA2(PSK/AES/AES)"
+      ]
+    },
+    {
+      "ssid": "NET_JULIET",
+      "bssid": "02:00:00:00:00:10",
+      "rssi": -73,
+      "channel": "48,-1",
+      "ht": "Y",
+      "country_code": "CA",
+      "security": [
+        "WPA2(PSK,SAE/AES/AES)"
+      ]
+    },
+    {
+      "ssid": "NET_KILO",
+      "bssid": "02:00:00:00:00:11",
+      "rssi": -47,
+      "channel": "136",
+      "ht": "Y",
+      "country_code": "CA",
+      "security": [
+        "WPA2(PSK,SAE/AES/AES)"
+      ]
+    },
+    {
+      "ssid": "NET_LIMA",
+      "bssid": "02:00:00:00:00:12",
+      "rssi": -74,
+      "channel": "11",
+      "ht": "Y",
+      "country_code": "--",
+      "security": [
+        "WPA2(PSK/AES/AES)"
+      ]
+    },
+    {
+      "ssid": "NET_MIKE",
+      "bssid": "02:00:00:00:00:13",
+      "rssi": -82,
+      "channel": "9,-1",
+      "ht": "Y",
+      "country_code": "--",
+      "security": [
+        "WPA2(PSK/AES/AES)"
+      ]
+    },
+    {
+      "ssid": "NET_NOVEMBER",
+      "bssid": "02:00:00:00:00:14",
+      "rssi": -70,
+      "channel": "157",
+      "ht": "Y",
+      "country_code": "CA",
+      "security": [
+        "WPA2(PSK/AES/AES)"
+      ]
+    }
+  ]
+}

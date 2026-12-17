@@ -7,7 +7,7 @@ Build a clean-room Python reimplementation of the historical macOS `airport` sca
 The project has four simultaneous goals:
 
 1. **Output fidelity** — formatting, ordering, labels, blank values, and edge cases should match the reference command for the same scan as closely as possible.
-2. **Legacy runtime support** — the installed runtime package must remain syntactically and semantically compatible with Python 2.6.
+2. **Legacy runtime support** — the installed runtime package must remain syntactically and semantically compatible with Python 2.7 (the current minimum; see "Python 2 source rules" for why the syntax rules stay stricter).
 3. **Modern development ergonomics** — development, linting, testing, building, and publishing should work with `uv` and `pyproject.toml` on a current Python.
 4. **Evidence-based reverse engineering** — undocumented meanings must be recorded as observations and hypotheses, not silently promoted to facts.
 
@@ -15,9 +15,9 @@ The project has four simultaneous goals:
 
 ### Runtime
 
-The code under `src/airport_repl/` must support Python 2.6 and later. Runtime dependencies should be limited to:
+The code under `src/airport_repl/` must support Python 2.7 and later. Runtime dependencies should be limited to:
 
-- the Python standard library available in Python 2.6;
+- the Python standard library available in Python 2.7;
 - PyObjC;
 - the CoreWLAN framework exposed by the host macOS release.
 
@@ -25,9 +25,15 @@ Do not assume that current PyObjC can be installed on a legacy Mac. Prefer the P
 
 ### Development host
 
-Use a current Python supported by `uv`. The project metadata may declare Python 2.6 runtime compatibility, but the `dev` dependency group is intentionally restricted to modern Python.
+Use a current Python supported by `uv`. The project metadata declares Python 2.7 runtime compatibility, but the `dev` dependency group is intentionally restricted to modern Python.
 
-### Python 2.6 source rules
+`uv` cannot install or run Python 2, so Python 2.7 comes from `pyenv install 2.7.18` locally and from the `python:2.7.18-slim` container in CI. `tools/run_py27_tests.sh` runs every unit test plus CLI replay smoke checks on 2.7; it needs only the standard library.
+
+Without a Mac that has Apple's `airport` binary, develop against fixtures: golden files in `tests/golden/`, and raw CoreWLAN captures replayed with `airport-scan --replay CAPTURE`. On a Mac with working CoreWLAN, `airport-scan --save-capture captures/private/NAME.json` records a capture; sanitize it with `tools/sanitize_capture.py` before committing.
+
+### Python 2 source rules
+
+The target is Python 2.7, but these rules still follow the stricter Python 2.6 subset so that 2.6 support can be revisited without a rewrite. `tools/check_py26_compat.py` enforces them.
 
 Files in `src/airport_repl/` must not use:
 
@@ -44,11 +50,13 @@ Files in `src/airport_repl/` must not use:
 
 Also avoid relying on dictionary iteration order. All externally visible ordering must be explicit.
 
-The compatibility checker in `tools/check_py26_compat.py` catches common mistakes, but the authoritative syntax test is still:
+The compatibility checker in `tools/check_py26_compat.py` catches common mistakes, but the authoritative test is a real interpreter:
 
 ```sh
-python2.6 -m compileall -q src tests
+./tools/run_py27_tests.sh
 ```
+
+Tests must be `unittest.TestCase` classes using only features in Python 2.7's `unittest`, and must not use pytest fixtures such as `monkeypatch` or `capsys`; use the helpers in `tests/unit/_support.py`. pytest runs the same classes on Python 3.
 
 ## 3. Packaging strategy
 
@@ -57,7 +65,7 @@ This repository deliberately has both:
 - `pyproject.toml` for modern metadata, `uv`, current build frontends, and PyPI publishing;
 - `setup.py` for old installers that ignore PEP 517/518 metadata.
 
-Keep the package name, version, console-script entry point, and minimum Python version synchronized between these files. Build release artifacts on a modern supported Python; do not build releases on Python 2.6.
+Keep the package name, version, console-script entry point, and minimum Python version synchronized between these files. Build release artifacts on a modern supported Python; do not build releases on Python 2.
 
 The initial distribution and command names are placeholders:
 
@@ -85,7 +93,7 @@ This is where the supplied sample scan code should be integrated. Copy knowledge
 
 ### `model.py`
 
-Defines a small Python-2.6-compatible `NetworkRecord` object. It is the stable boundary between acquisition and presentation. Preserve both interpreted fields and raw values.
+Defines a small Python-2-compatible `NetworkRecord` object. It is the stable boundary between acquisition and presentation. Preserve both interpreted fields and raw values.
 
 ### `flags.py`
 
@@ -251,12 +259,12 @@ Run only on macOS systems where the Apple command exists. Match rows by BSSID wh
 On each old Mac:
 
 ```sh
-python2.6 -m compileall -q src tests
-PYTHONPATH=src python2.6 tests/legacy_runner.py
-PYTHONPATH=src python2.6 -m airport_repl --help
+python2.7 -m compileall -q src tests
+PYTHONPATH=src python2.7 tests/legacy_runner.py
+PYTHONPATH=src python2.7 -m airport_repl --help
 ```
 
-Use `tools/run_legacy_over_ssh.sh` from a development machine to copy a clean working tree and execute these checks remotely. Do not copy `reference/`, private captures, `.git/`, `.venv/`, or build artifacts.
+Use `tools/run_legacy_over_ssh.sh` (set `PYTHON=` to pick the interpreter) from a development machine to copy a clean working tree and execute these checks remotely. Do not copy `reference/`, private captures, `.git/`, `.venv/`, or build artifacts.
 
 ### Modern development checks
 
@@ -266,9 +274,10 @@ uv run python tools/check_py26_compat.py src/airport_repl
 uv run pytest
 uv run ruff check src tests tools
 uv build --no-sources
+./tools/run_py27_tests.sh
 ```
 
-The compatibility checker is a guardrail, not proof of Python 2.6 compatibility.
+The compatibility checker is a guardrail, not proof of Python 2 compatibility.
 
 ## 9. LLM-driven development rules
 
@@ -280,7 +289,7 @@ These rules apply to Copilot and other coding agents:
 4. Treat undocumented names and bit meanings as hypotheses until supported by fixtures.
 5. Preserve raw values whenever adding an interpretation.
 6. Add or update tests in the same change as behavior.
-7. Do not modernize runtime syntax beyond Python 2.6.
+7. Do not modernize runtime syntax beyond the Python 2 source rules.
 8. Do not add runtime dependencies without an explicit architecture decision.
 9. Keep Objective-C bridging inside `corewlan.py` and `probe.py`.
 10. Keep rendering deterministic and isolated in `formatter.py`.
@@ -289,7 +298,7 @@ These rules apply to Copilot and other coding agents:
 
 A useful task prompt for an agent is:
 
-> Implement one narrowly scoped observation from `docs/observations/<id>.md`. Preserve the raw value, add a decoder rule with its confidence/evidence ID, add unit and golden tests, and keep all runtime code Python 2.6-compatible. Do not alter unrelated formatting.
+> Implement one narrowly scoped observation from `docs/observations/<id>.md`. Preserve the raw value, add a decoder rule with its confidence/evidence ID, add unit and golden tests, and keep all runtime code Python 2.7-compatible. Do not alter unrelated formatting.
 
 ## 10. Logging and privacy
 
@@ -312,19 +321,19 @@ Before publishing:
 5. run modern tests and build with `uv build --no-sources`;
 6. inspect the sdist and wheel contents;
 7. install the wheel on a clean modern macOS environment;
-8. install the wheel or sdist with the pinned legacy installer on at least one Python 2.6 Mac;
+8. install the wheel or sdist with the pinned legacy installer on at least one Python 2.7 Mac;
 9. run differential tests on all available reference macOS versions;
 10. publish to TestPyPI before PyPI;
 11. tag the exact commit used for the release.
 
-For Python 2.6 bootstrap environments, record the tested toolchain in `docs/compatibility.md`. Historical tooling will generally require an old pip and `setuptools<37`; do not let a legacy host upgrade packaging tools without explicit pins.
+For Python 2 bootstrap environments, record the tested toolchain in `docs/compatibility.md`. Historical tooling will generally require an old pip and `setuptools<37`; do not let a legacy host upgrade packaging tools without explicit pins.
 
 ## 12. Initial milestones
 
 ### Milestone 0 — repository and compatibility
 
 - Integrate the existing sample scan into `corewlan.py`.
-- Confirm import and `--help` on Python 2.6.
+- Confirm import and `--help` on Python 2.7.
 - Capture one sanitized scan and reference output.
 - Establish exact environment metadata.
 
@@ -355,7 +364,7 @@ For Python 2.6 bootstrap environments, record the tested toolchain in `docs/comp
 
 A change is complete when:
 
-- runtime files remain Python 2.6-compatible;
+- runtime files remain Python 2.7-compatible and `tools/run_py27_tests.sh` passes;
 - raw information is not lost;
 - behavior is supported by an observation or public API documentation;
 - unit/golden tests cover the behavior;

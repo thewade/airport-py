@@ -86,13 +86,35 @@ Select an interface:
 uv sync --group dev
 uv run python tools/check_py26_compat.py src/airport_repl
 uv run pytest
+uv run ruff check src tests tools
 ```
 
-## Legacy smoke test
+## Python 2.7
+
+`uv` cannot provide Python 2, so build 2.7 with pyenv once and run the same unit tests with it:
 
 ```sh
-python2.6 -m compileall -q src tests
-PYTHONPATH=src python2.6 tests/legacy_runner.py
+pyenv install 2.7.18
+./tools/run_py27_tests.sh
 ```
+
+CI runs the same script in the `python:2.7.18-slim` container.
+
+## Developing without the Apple `airport` command
+
+Replay a saved raw CoreWLAN capture instead of scanning:
+
+```sh
+uv run airport-scan --replay tests/fixtures/captures/synthetic_replay.json
+```
+
+Record a capture from a live scan (contains real SSIDs/BSSIDs) and sanitize it before committing:
+
+```sh
+uv run airport-scan --save-capture captures/private/scan.json
+uv run python tools/sanitize_capture.py captures/private/scan.json tests/fixtures/captures/scan_sanitized.json
+```
+
+Exact output is pinned by golden files in `tests/golden/`, taken from real `airport -s` output.
 
 The names and repository URLs are placeholders until the public project is created.
