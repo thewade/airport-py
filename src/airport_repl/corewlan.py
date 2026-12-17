@@ -6,6 +6,7 @@ field used by research.
 
 from __future__ import absolute_import
 
+import binascii
 import platform
 import re
 import sys
@@ -117,8 +118,41 @@ def _network_security_text(network_obj):
     return None
 
 
+def _is_nsdata(value):
+    return (
+        not isinstance(value, (text_type, binary_type))
+        and hasattr(value, "getBytes_length_")
+        and hasattr(value, "length")
+    )
+
+
+def nsdata_bytes(value):
+    """Return the bytes held by an NSData proxy, or None if unreadable.
+
+    The access path differs between PyObjC generations, so try each.
+    """
+    attempts = (
+        lambda: memoryview(value).tobytes(),
+        lambda: value.bytes().tobytes(),
+        lambda: binary_type(buffer(value)),  # noqa: F821 - Python 2 only
+        lambda: binary_type(value.bytes()[: value.length()]),
+    )
+    for attempt in attempts:
+        try:
+            data = attempt()
+        except Exception:
+            continue
+        if isinstance(data, binary_type):
+            return data
+    return None
+
+
 def plain_value(value):
-    """Convert PyObjC values (NSDictionary, NSArray, NSNumber) to builtins."""
+    """Convert PyObjC values (NSDictionary, NSArray, NSNumber, NSData) to builtins.
+
+    NSData becomes {"nsdata_hex": "..."} so raw bytes survive JSON; its
+    description is truncated on newer macOS and would lose data.
+    """
     if value is None or isinstance(value, bool):
         return value
     if isinstance(value, _INTEGER_TYPES):
@@ -127,6 +161,11 @@ def plain_value(value):
         return value
     if isinstance(value, (text_type, binary_type)):
         return to_text(value)
+    if _is_nsdata(value):
+        data = nsdata_bytes(value)
+        if data is None:
+            return {"nsdata_description": to_text(text_type(value))}
+        return {"nsdata_hex": to_text(binascii.hexlify(data))}
     if hasattr(value, "keys"):
         result = {}
         for key in value.keys():

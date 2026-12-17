@@ -6,11 +6,17 @@ and drive the same normalization code in corewlan.records_from_networks.
 
 Captures from live scans contain real SSIDs and BSSIDs. Keep them under
 captures/private/ and run sanitize_capture before committing anything.
+
+A capture built with private_fields=True also keeps, per network, the whole
+scanRecord and the raw information elements under "private". Those identify
+networks (SSID and BSSID elements, location-revealing IEs), so sanitizing
+removes "private" entirely rather than trying to rewrite it.
 """
 
 from __future__ import absolute_import
 
 import json
+import os
 import platform
 import sys
 import time
@@ -18,9 +24,11 @@ import time
 from airport_repl.compat import binary_type, text_type, to_text
 from airport_repl.corewlan import (
     _call_maybe,
+    plain_value,
     records_from_networks,
     scan_record_subset,
 )
+from airport_repl.sanitize import Pseudonymizer
 
 
 SCHEMA_VERSION = 1
@@ -42,6 +50,15 @@ NETWORK_SELECTORS = (
     "ibss",
     "beaconInterval",
 )
+
+# Raw information-element selectors: informationElementData is public from
+# macOS 10.7, ieData is its 10.6 spelling. Recorded only as private fields.
+IE_DATA_SELECTORS = (
+    "informationElementData",
+    "ieData",
+)
+
+PRIVATE_KEY = "private"
 
 CHANNEL_SELECTORS = (
     "channelNumber",
@@ -75,7 +92,15 @@ def _plain(value):
         return to_text(value)
 
 
-def capture_network(network):
+def private_fields(network):
+    """Whole scanRecord and raw IEs for one CWNetwork. Identifying."""
+    data = {"scanRecord": plain_value(_call_maybe(network, "scanRecord"))}
+    for name in IE_DATA_SELECTORS:
+        data[name] = plain_value(_call_maybe(network, name))
+    return data
+
+
+def capture_network(network, include_private=False):
     """Return a JSON-safe dict of raw selector values for one CWNetwork."""
     data = {}
     for name in NETWORK_SELECTORS:
@@ -97,6 +122,9 @@ def capture_network(network):
         data["description"] = to_text(str(network))
     except Exception:
         data["description"] = None
+
+    if include_private:
+        data[PRIVATE_KEY] = private_fields(network)
     return data
 
 
@@ -122,12 +150,16 @@ def environment_metadata(interface_name=None):
     }
 
 
-def build_capture(networks, metadata=None):
+def build_capture(networks, metadata=None, include_private=False):
+    metadata = dict(metadata or {})
+    metadata["private_fields"] = bool(include_private)
     return {
         "schema_version": SCHEMA_VERSION,
         "kind": CAPTURE_KIND,
-        "metadata": metadata or {},
-        "networks": [capture_network(network) for network in networks],
+        "metadata": metadata,
+        "networks": [
+            capture_network(network, include_private) for network in networks
+        ],
     }
 
 
@@ -216,47 +248,45 @@ class ReplayBackend(object):
         return records_from_networks(self.scan_networks())
 
 
-def _pseudonym_ssid(index):
-    return u"NET_%04d" % index
+def scrub_home(text):
+    """Replace the user's home directory in a path with ~."""
+    if not text:
+        return text
+    home = os.path.expanduser("~")
+    if not home or home == "~" or home == "/":
+        return text
+    return to_text(text).replace(to_text(home), u"~")
 
 
-def _pseudonym_bssid(index):
-    # 02:... is a locally administered unicast prefix, never a real vendor OUI.
-    return u"02:00:00:00:%02x:%02x" % ((index >> 8) & 0xFF, index & 0xFF)
-
-
-def sanitize_capture(capture):
+def sanitize_capture(capture, pseudonymizer=None):
     """Return a copy with SSIDs/BSSIDs replaced by deterministic pseudonyms.
 
     Names are assigned in order of first appearance, so the same network keeps
-    the same pseudonym within one capture. Empty or missing values stay as
-    they are because blank SSID/BSSID is itself evidence (hidden networks,
-    Location Services restrictions). Flag integers, RSSI, channels and other
-    decoding-relevant values are left untouched.
+    the same pseudonym within one capture. Pass a shared Pseudonymizer to keep
+    pseudonyms consistent with other files sanitized alongside the capture.
+    Empty or missing values stay as they are because blank SSID/BSSID is
+    itself evidence (hidden networks, Location Services restrictions). Flag
+    integers, RSSI, channels and other decoding-relevant values are left
+    untouched. Private fields (whole scanRecord, raw IEs), the host name and
+    the home directory in paths are removed.
     """
-    ssid_names = {}
-    bssid_names = {}
+    if pseudonymizer is None:
+        pseudonymizer = Pseudonymizer()
     networks = []
 
     for original in capture["networks"]:
         network = dict(original)
+        network.pop(PRIVATE_KEY, None)
         replacements = []
 
         ssid = network.get("ssid")
         if ssid:
-            if ssid not in ssid_names:
-                ssid_names[ssid] = _pseudonym_ssid(len(ssid_names) + 1)
-            network["ssid"] = ssid_names[ssid]
+            network["ssid"] = pseudonymizer.ssid(ssid)
             replacements.append((ssid, network["ssid"]))
 
         bssid = network.get("bssid")
         if bssid:
-            key = bssid.lower()
-            if key not in bssid_names:
-                bssid_names[key] = _pseudonym_bssid(len(bssid_names) + 1)
-            network["bssid"] = bssid_names[key]
-            replacements.append((bssid, network["bssid"]))
-            replacements.append((key, network["bssid"]))
+            network["bssid"] = pseudonymizer.bssid(bssid)
 
         description = network.get("description")
         if description:
@@ -264,12 +294,17 @@ def sanitize_capture(capture):
             replacements.sort(key=lambda item: -len(item[0]))
             for old, new in replacements:
                 description = description.replace(old, new)
-            network["description"] = description
+            network["description"] = pseudonymizer.scrub_bssids(description)
 
         networks.append(network)
 
     metadata = dict(capture.get("metadata") or {})
+    metadata.pop("hostname", None)
+    for key in list(metadata.keys()):
+        if isinstance(metadata[key], (text_type, binary_type)):
+            metadata[key] = scrub_home(metadata[key])
     metadata["sanitized"] = True
+    metadata["private_fields"] = False
     result = dict(capture)
     result["metadata"] = metadata
     result["networks"] = networks

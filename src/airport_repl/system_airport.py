@@ -10,6 +10,9 @@ from airport_repl.compat import check_output
 CANDIDATE_PATHS = (
     "/System/Library/PrivateFrameworks/Apple80211.framework/Versions/Current/Resources/airport",
     "/usr/sbin/airport",
+    # Common user-made symlink; the reference host for the 10.15.8 golden
+    # used it.
+    "/usr/local/bin/airport",
 )
 
 
