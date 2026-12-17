@@ -16,7 +16,11 @@ import sys
 import time
 
 from airport_repl.compat import binary_type, text_type, to_text
-from airport_repl.corewlan import _call_maybe, records_from_networks
+from airport_repl.corewlan import (
+    _call_maybe,
+    records_from_networks,
+    scan_record_subset,
+)
 
 
 SCHEMA_VERSION = 1
@@ -85,6 +89,9 @@ def capture_network(network):
         for name in CHANNEL_SELECTORS:
             channel_data[name] = _plain(_call_maybe(channel, name))
         data["wlanChannel"] = channel_data
+
+    # Allowlisted, non-identifying scanRecord keys only (corewlan.SCAN_RECORD_KEYS).
+    data["scanRecord"] = scan_record_subset(network)
 
     try:
         data["description"] = to_text(str(network))

@@ -39,6 +39,10 @@ No deliberate RF-side change. Captures were run back-to-back over SSH.
 - BSSID is absent in the CoreWLAN sample output for this OS generation.
 - No integer security flag extraction has been confirmed from this run yet.
 
+## Follow-up
+
+- OBS-0003 (2026-12-17) builds the SECURITY label from the RSN/WPA elements in `scanRecord`. It withdraws the integer-bit heuristic that had been attributed to this observation, which recorded no integers.
+
 ## Tests
 
 - Fixture: tests/fixtures/scans/remote_2026-07-28_airport_sanitized.txt

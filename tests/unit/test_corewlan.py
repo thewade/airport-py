@@ -179,7 +179,8 @@ class RecordsFromNetworksTests(unittest.TestCase):
         )
         record = records[0]
         self.assertEqual(record.ssid, "Cafe")
-        self.assertEqual(record.channel, 36)
+        self.assertEqual(record.channel, "36")
+        self.assertEqual(record.raw["channel_number"], 36)
         self.assertEqual(record.ht, "Y")
         self.assertEqual(record.country_code, "US")
         self.assertEqual(record.raw["security_int"], 4)
@@ -191,27 +192,79 @@ class RecordsFromNetworksTests(unittest.TestCase):
         self.assertEqual(corewlan.records_from_networks([]), [])
 
 
-class SecurityLabelTests(unittest.TestCase):
-    def test_wpa2_aes_pattern(self):
-        label, confidence, evidence = corewlan._airport_security_label(
-            128, 3, "WPA2 Personal"
-        )
-        self.assertEqual(label, "WPA2(PSK/AES/AES)")
-        self.assertEqual(confidence, "supported")
-        self.assertEqual(evidence, "OBS-0002")
+class _FakeScanRecordNetwork(_FakeNetwork):
+    def __init__(self, scan_record, **kwargs):
+        _FakeNetwork.__init__(self, **kwargs)
+        self._scan_record = scan_record
 
-    def test_transition_pattern(self):
-        label, confidence, evidence = corewlan._airport_security_label(
-            4224, 3, "WPA2/WPA3 Personal"
-        )
-        self.assertEqual(label, "WPA2(PSK,SAE/AES/AES)")
-        self.assertEqual(confidence, "supported")
-        self.assertEqual(evidence, "OBS-0002")
+    def scanRecord(self):
+        return self._scan_record
 
-    def test_falls_back_for_unmapped_value(self):
-        label, confidence, evidence = corewlan._airport_security_label(
-            None, None, "WEP"
+
+class ScanRecordTests(unittest.TestCase):
+    def test_subset_keeps_only_allowlisted_keys(self):
+        network = _FakeScanRecordNetwork(
+            {
+                "RSN_IE": {"IE_KEY_RSN_AUTHSELS": (2,)},
+                "CAPABILITIES": 0x411,
+                "BSSID": "aa:bb:cc:dd:ee:ff",
+                "IE": b"raw bytes with an SSID",
+            }
         )
-        self.assertEqual(label, "WEP")
-        self.assertEqual(confidence, "unknown")
-        self.assertEqual(evidence, "OBS-UNMAPPED")
+        subset = corewlan.scan_record_subset(network)
+        self.assertEqual(
+            subset, {"RSN_IE": {"IE_KEY_RSN_AUTHSELS": [2]}, "CAPABILITIES": 0x411}
+        )
+
+    def test_missing_scan_record_selector(self):
+        self.assertEqual(corewlan.scan_record_subset(_FakeNetwork()), None)
+
+    def test_security_elements(self):
+        rsn, wpa = corewlan.security_elements(
+            {
+                "RSN_IE": {
+                    "IE_KEY_RSN_AUTHSELS": [2, 8],
+                    "IE_KEY_RSN_UCIPHERS": [4],
+                    "IE_KEY_RSN_MCIPHER": 4,
+                }
+            }
+        )
+        self.assertEqual(rsn, {"akm": [2, 8], "unicast": [4], "group": 4})
+        self.assertEqual(wpa, None)
+
+    def test_record_uses_rsn_element_over_description(self):
+        network = _FakeScanRecordNetwork(
+            {
+                "RSN_IE": {
+                    "IE_KEY_RSN_AUTHSELS": [2, 8],
+                    "IE_KEY_RSN_UCIPHERS": [4],
+                    "IE_KEY_RSN_MCIPHER": 4,
+                },
+                "CAPABILITIES": 0x1411,
+            },
+            security="WPA2 Personal",
+        )
+        record = corewlan.records_from_networks([network])[0]
+        self.assertEqual(record.security, ["WPA2(PSK,SAE/AES/AES)"])
+        self.assertEqual(record.raw["security_label_evidence_id"], "OBS-0003")
+
+    def test_record_without_scan_record_falls_back_to_description(self):
+        record = corewlan.records_from_networks(
+            [_FakeNetwork(security="WPA2 Personal")]
+        )[0]
+        self.assertEqual(record.security, ["WPA2(PSK/AES/AES)"])
+        self.assertEqual(record.raw["security_label_confidence"], "tentative")
+
+
+class SecurityTypeDecodeTests(unittest.TestCase):
+    def test_transition_value_decodes_both_bits(self):
+        decoded = corewlan._decode_security_type(0x1080)
+        self.assertEqual(decoded["labels"], ["wpa2-personal", "wpa3-personal"])
+        self.assertEqual(decoded["unknown_bits"], 0)
+
+    def test_unknown_bits_are_kept(self):
+        decoded = corewlan._decode_security_type(0x8080)
+        self.assertEqual(decoded["unknown_bits"], 0x8000)
+
+    def test_missing_value(self):
+        self.assertEqual(corewlan._decode_security_type(None), None)
