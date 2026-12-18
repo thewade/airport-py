@@ -87,16 +87,21 @@ about itself. A Python can be authorized only when all three hold:
 The signature type is not what decides this: Homebrew's ad-hoc-signed Python
 works because it runs as `Python.app`.
 
-The signature does decide how long a grant lasts. macOS ties it to the app's
-designated requirement:
+The signature does decide how long a grant lasts. macOS stores each grant
+with the app's designated requirement (visible in
+`/var/db/locationd/clients.plist`):
 
-- **Homebrew** is ad-hoc signed, so the requirement is the exact binary's
-  hash. A `brew upgrade` that updates Python will probably reset the grant
-  (verified with test bundles, not with an actual upgrade), and scans go
-  blank until you allow it again; `airport-scan` warns when that happens.
-- **Command Line Tools** (Apple) and **python.org** (Developer ID) Pythons
-  have a requirement based on identifier and team, so their grants should
-  survive updates (inferred, not tested). Prefer them for long-term use.
+- **Homebrew** is ad-hoc signed, so its stored requirement is the exact
+  binary's hash (`cdhash H"…"`). A `brew upgrade` that updates Python will
+  probably reset the grant (the reset on a binary change was verified with
+  test bundles, not with an actual upgrade), and scans go blank until you
+  allow it again; `airport-scan` warns when that happens.
+- **Command Line Tools** (Apple): the stored requirement is
+  `identifier "com.apple.python3" and anchor apple`, which a signed update
+  still satisfies, so the grant should survive updates (requirement observed;
+  no update tested). **python.org** (Developer ID) should behave the same way
+  with an identifier + team requirement (inferred). Prefer them for long-term
+  use.
 - Homebrew and python.org both use the bundle id `org.python.python` with
   different signatures, so having both installed may make each reset the
   other's grant (untested).
