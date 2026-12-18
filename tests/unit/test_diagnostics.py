@@ -59,6 +59,25 @@ class CodesignParsingTests(unittest.TestCase):
         self.assertEqual(diagnostics.signature_kind(summary), "unsigned or unknown")
 
 
+def _ident(problems=(), bundle_id="org.python.python", blocked_at=None):
+    return {
+        "binary": "/x/Python.app/Contents/MacOS/Python",
+        "app": "/x/Python.app",
+        "bundle_id": bundle_id,
+        "signing_id": bundle_id or "-",
+        "plist_bound": bool(bundle_id),
+        "blocked_at": blocked_at,
+        "problems": list(problems),
+    }
+
+
+NOT_AN_APP = _ident(["not-an-app", "unreadable-by-locationd"], bundle_id=None,
+                    blocked_at="/Users/me")
+UNSIGNED = dict(_ident(["not-signed-as-app"], "dev.example.py"), signing_id="-")
+IN_HOME = _ident(["unreadable-by-locationd"], "dev.example.py",
+                 blocked_at="/Users/me")
+
+
 class DiagnosticsRunTests(unittest.TestCase):
     def setUp(self):
         self.patcher = Patcher()
@@ -71,46 +90,58 @@ class DiagnosticsRunTests(unittest.TestCase):
     def tearDown(self):
         self.patcher.restore()
 
-    def _run(self, bundle_id, status, networks):
-        self.patcher.setattr(
-            diagnostics, "_main_bundle", lambda: (bundle_id, None)
-        )
+    def _run(self, identity, status, networks):
+        self.patcher.setattr(diagnostics, "location_identity", lambda: identity)
         self.patcher.setattr(diagnostics, "_authorization", lambda: (True, status))
         code = diagnostics.run(lambda: networks, self.output.append)
         return code, "".join(self.output)
 
     def test_visible_identifiers_ok(self):
-        code, text = self._run(
-            "org.python.python", 3, [_Net("Home", "00:11:22:33:44:55")]
-        )
+        code, text = self._run(_ident(), 3, [_Net("Home", "00:11:22:33:44:55")])
         self.assertEqual(code, 0)
         self.assertIn("authorizedAlways (3)", text)
         self.assertIn("with BSSID: 1", text)
+        self.assertIn("readable by locationd: yes", text)
 
-    def test_no_bundle_points_at_system_python(self):
-        code, text = self._run(None, 0, [_Net(None, None)])
+    def test_not_an_app_points_at_framework_python(self):
+        code, text = self._run(NOT_AN_APP, 0, [_Net(None, None)])
         self.assertEqual(code, 2)
-        self.assertIn("app bundle id:    (none: not an app)", text)
+        self.assertIn("bundle id:        (none: not an app)", text)
         self.assertIn("--no-managed-python", text)
 
+    def test_app_in_home_folder(self):
+        code, text = self._run(IN_HOME, 3, [_Net(None, None)])
+        self.assertEqual(code, 2)
+        self.assertIn("readable by locationd: no (cannot traverse /Users/me)", text)
+        self.assertIn("outside your home folder", text)
+
     def test_unauthorized_bundle_asks_for_grant(self):
-        code, text = self._run("com.apple.python3", 0, [_Net(None, None)])
+        code, text = self._run(_ident(bundle_id="com.apple.python3"), 0,
+                               [_Net(None, None)])
         self.assertEqual(code, 2)
         self.assertIn("Grant Location Services to com.apple.python3", text)
 
 
 class BlankScanWarningTests(unittest.TestCase):
     def test_not_an_app(self):
-        text = diagnostics.blank_scan_warning("", "/x/python3.12", True)
-        self.assertIn("not an app bundle (/x/python3.12)", text)
+        text = diagnostics.blank_scan_warning(NOT_AN_APP, True)
+        self.assertIn("is not an app bundle", text)
         self.assertIn("--no-managed-python", text)
 
+    def test_unsigned_bundle(self):
+        text = diagnostics.blank_scan_warning(UNSIGNED, True)
+        self.assertIn("code signature (identifier -)", text)
+
+    def test_bundle_in_home(self):
+        text = diagnostics.blank_scan_warning(IN_HOME, True)
+        self.assertIn("inside /Users/me", text)
+
     def test_app_needs_grant(self):
-        text = diagnostics.blank_scan_warning("org.python.python", "/x", True)
+        text = diagnostics.blank_scan_warning(_ident(), True)
         self.assertIn("allow Location Services for org.python.python", text)
 
     def test_older_macos_does_not_blame_location(self):
-        text = diagnostics.blank_scan_warning("", "/x", False)
+        text = diagnostics.blank_scan_warning(NOT_AN_APP, False)
         self.assertIn("does not normally withhold", text)
         self.assertNotIn("Location Services", text)
 

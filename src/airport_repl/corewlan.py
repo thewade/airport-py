@@ -594,9 +594,12 @@ class CoreWLANBackend(object):
         networks = _scan_networks(cw_interface)
 
         if _should_attempt_location_prompt(records_from_networks(networks)):
-            if interpreter_bundle_id() == "":
-                # Not an app bundle: locationd cannot register this process,
-                # so a prompt can never appear. Skip the wait.
+            from airport_repl.identity import location_identity
+
+            if location_identity()["problems"]:
+                # macOS cannot tie this binary to an app it can read, so a
+                # grant could never reach airportd. Skip the prompt and wait;
+                # the CLI warning explains why.
                 return list(networks or [])
             prompted, reason = _trigger_location_services_prompt()
             if prompted:
