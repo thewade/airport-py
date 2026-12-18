@@ -4,12 +4,13 @@
 
 Build a clean-room Python reimplementation of the historical macOS `airport` scan output using public CoreWLAN APIs through PyObjC. The implementation should reproduce the observable command-line output as closely as practical across supported macOS releases, while preserving enough raw data to investigate undocumented integer fields and bit flags.
 
-The project has four simultaneous goals:
+The project has five simultaneous goals:
 
 1. **Output fidelity** — formatting, ordering, labels, blank values, and edge cases should match the reference command for the same scan as closely as possible.
 2. **Legacy runtime support** — the installed runtime package must remain syntactically and semantically compatible with Python 2.7 (the current minimum; see "Python 2 source rules" for why the syntax rules stay stricter).
 3. **Modern development ergonomics** — development, linting, testing, building, and publishing should work with `uv` and `pyproject.toml` on a current Python.
 4. **Evidence-based reverse engineering** — undocumented meanings must be recorded as observations and hypotheses, not silently promoted to facts.
+5. **Library compatibility with `airport-py`** — provide a drop-in replacement for the Python API of the [`airport-py`](https://pypi.org/project/airport-py/) package. That package wraps Apple's `airport` binary, which macOS 14.4 removed; this layer offers the same API on top of CoreWLAN. It keeps `import airport`, `airport.info()` and `airport.scan()` returning results with the same field names and string values. Implement it from the documented API only; do not copy that project's code.
 
 ## 2. Compatibility contract
 
