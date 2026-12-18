@@ -87,6 +87,20 @@ about itself. A Python can be authorized only when all three hold:
 The signature type is not what decides this: Homebrew's ad-hoc-signed Python
 works because it runs as `Python.app`.
 
+The signature does decide how long a grant lasts. macOS ties it to the app's
+designated requirement:
+
+- **Homebrew** is ad-hoc signed, so the requirement is the exact binary's
+  hash. A `brew upgrade` that updates Python will probably reset the grant
+  (verified with test bundles, not with an actual upgrade), and scans go
+  blank until you allow it again; `airport-scan` warns when that happens.
+- **Command Line Tools** (Apple) and **python.org** (Developer ID) Pythons
+  have a requirement based on identifier and team, so their grants should
+  survive updates (inferred, not tested). Prefer them for long-term use.
+- Homebrew and python.org both use the bundle id `org.python.python` with
+  different signatures, so having both installed may make each reset the
+  other's grant (untested).
+
 `airport-scan` checks all three itself. When a live scan comes back with every
 SSID and BSSID blank, it prints a warning to stderr naming the cause: not an
 app, not signed as the app, unreadable by Location Services, or the app still
