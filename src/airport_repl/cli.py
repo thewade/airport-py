@@ -10,7 +10,7 @@ from airport_repl import __version__
 from airport_repl.compat import write_text
 from airport_repl.corewlan import CoreWLANBackend, records_from_networks
 from airport_repl.corewlan import _empty_text, _scan_networks
-from airport_repl.corewlan import interpreter_bundle_id, location_gated
+from airport_repl.corewlan import location_gated
 from airport_repl.formatter import format_records, format_security_debug
 
 
@@ -203,12 +203,9 @@ def _collect_evidence(options):
         sys.stderr.write("captured %d networks\n" % result.network_count)
     if result.identifiers_blank:
         from airport_repl.diagnostics import blank_scan_warning
+        from airport_repl.identity import location_identity
 
-        sys.stderr.write(
-            blank_scan_warning(
-                interpreter_bundle_id(), sys.executable, location_gated()
-            )
-        )
+        sys.stderr.write(blank_scan_warning(location_identity(), location_gated()))
         sys.stderr.write(
             "If macOS asked to let Python use your location, allow it and "
             "run the command again.\n"
@@ -293,12 +290,9 @@ def main(argv=None):
 
     if not options.replay_path and _all_identifiers_blank(records):
         from airport_repl.diagnostics import blank_scan_warning
+        from airport_repl.identity import location_identity
 
-        sys.stderr.write(
-            blank_scan_warning(
-                interpreter_bundle_id(), sys.executable, location_gated()
-            )
-        )
+        sys.stderr.write(blank_scan_warning(location_identity(), location_gated()))
 
     if options.as_json:
         text = json.dumps(

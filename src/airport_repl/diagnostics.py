@@ -1,11 +1,9 @@
 """Location Services diagnostics for the interpreter running airport-scan.
 
 On macOS 13+ (BSSID) and 14+ (SSID), CoreWLAN returns blank values unless
-locationd can
-register the calling process and it holds Location Services authorization.
-locationd identifies a process by its app bundle (CFBundleIdentifier); an
-interpreter with no bundle (for example uv-managed python-build-standalone)
-is keyed only by its executable path and cannot be registered or prompted.
+Location Services authorizes the running binary. airportd asks locationd about
+that binary, which works only for a readable, properly signed app bundle; see
+airport_repl.identity for the three checks.
 
 Signature details are reported for context. A signature type alone does not
 decide the outcome: ad-hoc signed Homebrew Python works once authorized,
@@ -14,13 +12,20 @@ because it runs as the Python.app bundle (org.python.python).
 
 from __future__ import absolute_import
 
-import os
 import platform
-import subprocess
 import sys
 
-from airport_repl.compat import to_text
 from airport_repl.corewlan import location_gated
+from airport_repl.identity import (
+    NOT_AN_APP,
+    NOT_SIGNED_AS_APP,
+    UNREADABLE_BY_LOCATIOND,
+    codesign_summary,
+    location_identity,
+    parse_codesign_output,
+)
+
+__all__ = ["blank_scan_warning", "parse_codesign_output", "run", "signature_kind"]
 
 AUTHORIZATION_NAMES = {
     0: "notDetermined",
@@ -30,23 +35,11 @@ AUTHORIZATION_NAMES = {
     4: "authorizedWhenInUse",
 }
 
-_CODESIGN_KEYS = ("Identifier", "Signature", "TeamIdentifier", "Runtime Version")
-
-
-def parse_codesign_output(text):
-    """Summarize `codesign -dv --verbose=4` output into a small dict."""
-    summary = {"authorities": [], "flags": None}
-    for line in to_text(text).splitlines():
-        if "=" not in line:
-            continue
-        key, value = line.split("=", 1)
-        if key == "Authority":
-            summary["authorities"].append(value)
-        elif key in _CODESIGN_KEYS:
-            summary[key] = value
-        elif key == "CodeDirectory v" and "flags=" in value:
-            summary["flags"] = value.split("flags=", 1)[1].split(" ", 1)[0]
-    return summary
+_FRAMEWORK_HINT = (
+    "Use a framework Python that runs as Python.app: the python.org "
+    "installer, Homebrew or /usr/bin/python3; with uv, pass "
+    "--no-managed-python."
+)
 
 
 def signature_kind(summary):
@@ -57,48 +50,59 @@ def signature_kind(summary):
     return "unsigned or unknown"
 
 
-def codesign_summary(path):
-    try:
-        process = subprocess.Popen(
-            ["/usr/bin/codesign", "-dv", "--verbose=4", path],
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
+def problem_explanation(identity):
+    """One-paragraph reason a grant cannot work, or None if none is known."""
+    problems = identity.get("problems") or []
+    if NOT_AN_APP in problems:
+        return (
+            "this Python (%s) is not an app bundle, so macOS cannot grant it "
+            "Location Services. %s" % (identity.get("binary"), _FRAMEWORK_HINT)
         )
-        output = process.communicate()
-    except Exception as error:
-        return {"error": str(error), "authorities": [], "flags": None}
-    return parse_codesign_output(to_text(output[0]) + to_text(output[1]))
+    if NOT_SIGNED_AS_APP in problems:
+        return (
+            "this Python runs inside %s, but its code signature (identifier "
+            "%s) is not that app's (%s), so macOS ignores the bundle. Sign the "
+            "bundle with its bundle id or %s"
+            % (
+                identity.get("app"),
+                identity.get("signing_id"),
+                identity.get("bundle_id"),
+                _FRAMEWORK_HINT[0].lower() + _FRAMEWORK_HINT[1:],
+            )
+        )
+    if UNREADABLE_BY_LOCATIOND in problems:
+        return (
+            "this Python's app (%s) is inside %s, which Location Services "
+            "cannot read, so a grant would never take effect. Move the "
+            "interpreter outside your home folder or %s"
+            % (
+                identity.get("app") or identity.get("binary"),
+                identity.get("blocked_at"),
+                _FRAMEWORK_HINT[0].lower() + _FRAMEWORK_HINT[1:],
+            )
+        )
+    return None
 
 
-def blank_scan_warning(bundle_id, executable, gated):
-    """Explain an all-blank scan; bundle_id follows interpreter_bundle_id()."""
+def blank_scan_warning(identity, gated):
+    """Explain an all-blank scan; identity comes from location_identity()."""
     if not gated:
         return (
             "warning: every SSID and BSSID is blank, but this macOS version "
             "does not normally withhold them; check Wi-Fi.\n"
         )
-    if bundle_id == "":
+    reason = problem_explanation(identity)
+    if reason:
         return (
-            "warning: every SSID and BSSID is blank because this Python is not "
-            "an app bundle (%s), so macOS cannot grant it Location Services. "
-            "Use a framework Python (python.org installer, Homebrew or "
-            "/usr/bin/python3); with uv, pass --no-managed-python. Run with "
-            "--location-diagnostics for details.\n" % executable
+            "warning: every SSID and BSSID is blank because %s Run with "
+            "--location-diagnostics for details.\n" % reason
         )
     return (
         "warning: every SSID and BSSID is blank; allow Location Services for "
         "%s in System Settings > Privacy & Security > Location Services. Run "
-        "with --location-diagnostics for details.\n" % (bundle_id or executable)
+        "with --location-diagnostics for details.\n"
+        % (identity.get("bundle_id") or identity.get("binary"))
     )
-
-
-def _main_bundle():
-    try:
-        from Foundation import NSBundle
-    except ImportError:
-        return None, None
-    bundle = NSBundle.mainBundle()
-    return bundle.bundleIdentifier(), bundle.executablePath()
 
 
 def _authorization():
@@ -126,13 +130,24 @@ def _yes_no(value):
     return "no"
 
 
+def _wrap(text, indent="  ", width=72):
+    lines = []
+    line = ""
+    for word in text.split():
+        if line and len(line) + 1 + len(word) > width:
+            lines.append(indent + line)
+            line = word
+        else:
+            line = (line + " " + word).strip()
+    if line:
+        lines.append(indent + line)
+    return "\n".join(lines) + "\n"
+
+
 def run(scan_networks, write):
     """Print diagnostics; return 0 when the scan exposes BSSIDs, else 2."""
-    executable = sys.executable
-    real_executable = os.path.realpath(executable)
-    bundle_id, bundle_executable = _main_bundle()
-    if bundle_executable:
-        bundle_executable = os.path.realpath(bundle_executable)
+    identity = location_identity()
+    problems = identity["problems"]
 
     mac_version = platform.mac_ver()[0]
     gated = location_gated()
@@ -141,24 +156,29 @@ def run(scan_networks, write):
         gated and "required" or "not required",
     ))
     write("Interpreter\n")
-    write("  sys.executable:   %s\n" % executable)
-    write("  resolved binary:  %s\n" % real_executable)
+    write("  sys.executable:   %s\n" % sys.executable)
+    write("  running binary:   %s\n" % identity["binary"])
     write("  python version:   %s\n" % sys.version.split()[0])
-    write("  app bundle id:    %s\n" % (bundle_id or "(none: not an app)"))
-    if bundle_executable and bundle_executable != real_executable:
-        write("  bundle executable: %s\n" % bundle_executable)
+
+    write("\nApp identity (what Location Services checks)\n")
+    write("  app bundle:       %s\n" % (identity["app"] or "(none)"))
+    write("  bundle id:        %s\n" % (identity["bundle_id"] or "(none: not an app)"))
+    write("  signed as app:    %s (signing identifier %s, Info.plist %s)\n" % (
+        _yes_no(NOT_SIGNED_AS_APP not in problems and NOT_AN_APP not in problems),
+        identity["signing_id"],
+        identity["plist_bound"] and "bound" or "not bound",
+    ))
+    if identity["blocked_at"]:
+        write("  readable by locationd: no (cannot traverse %s)\n"
+              % identity["blocked_at"])
+    else:
+        write("  readable by locationd: yes\n")
 
     write("\nCode signature (context only; not decisive by itself)\n")
-    paths = [real_executable]
-    if bundle_executable and bundle_executable != real_executable:
-        paths.append(bundle_executable)
-    for path in paths:
-        summary = codesign_summary(path)
-        write("  %s\n" % path)
-        write("    kind: %s\n" % signature_kind(summary))
-        write("    identifier: %s\n" % summary.get("Identifier", "?"))
-        write("    team: %s\n" % summary.get("TeamIdentifier", "?"))
-        write("    flags: %s\n" % summary.get("flags"))
+    summary = codesign_summary(identity["binary"])
+    write("  kind: %s\n" % signature_kind(summary))
+    write("  team: %s\n" % summary.get("TeamIdentifier", "?"))
+    write("  flags: %s\n" % summary.get("flags"))
 
     enabled, status = _authorization()
     write("\nLocation Services\n")
@@ -190,25 +210,21 @@ def run(scan_networks, write):
     if not gated:
         write("  This macOS does not normally withhold SSID/BSSID; check Wi-Fi.\n")
         return 2
-    if not bundle_id:
-        write(
-            "  This interpreter has no app bundle identity, so macOS cannot\n"
-            "  register it for Location Services (uv-managed Pythons behave\n"
-            "  this way). Use a framework Python that runs as Python.app:\n"
-            "  the python.org installer, Homebrew or /usr/bin/python3. With\n"
-            "  uv: uvx --no-managed-python --from <source> airport-scan\n"
-        )
+    reason = problem_explanation(identity)
+    if reason:
+        write(_wrap(reason[0].upper() + reason[1:]))
     elif status in (3, 4):
-        write(
-            "  %s is authorized but BSSIDs are still redacted. This happens\n"
-            "  when airportd cannot resolve the bundle (seen with Xcode.app's\n"
-            "  Python). Try the Command Line Tools or Homebrew Python.\n"
-            % bundle_id
-        )
+        write(_wrap(
+            "%s is authorized but BSSIDs are still redacted. This has been "
+            "seen with Xcode.app's Python. Try the Command Line Tools "
+            "(/usr/bin/python3), Homebrew or python.org Python."
+            % identity["bundle_id"]
+        ))
     else:
-        write(
-            "  Grant Location Services to %s: run airport-scan once from\n"
-            "  Terminal and allow the prompt, or enable it under System\n"
-            "  Settings > Privacy & Security > Location Services.\n" % bundle_id
-        )
+        write(_wrap(
+            "Grant Location Services to %s: run airport-scan once from "
+            "Terminal and allow the prompt, or enable it under System "
+            "Settings > Privacy & Security > Location Services."
+            % identity["bundle_id"]
+        ))
     return 2

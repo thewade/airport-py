@@ -4,7 +4,7 @@ import unittest
 
 from _support import Patcher
 
-from airport_repl import corewlan
+from airport_repl import corewlan, identity
 
 
 class _FakeNetwork(object):
@@ -125,7 +125,7 @@ class BackendScanTests(unittest.TestCase):
             corewlan, "_should_attempt_location_prompt", lambda records: True
         )
         self.patcher.setattr(
-            corewlan, "interpreter_bundle_id", lambda: "org.python.python"
+            identity, "location_identity", lambda: {"problems": []}
         )
         self.patcher.setattr(
             corewlan,
@@ -142,7 +142,7 @@ class BackendScanTests(unittest.TestCase):
         self.assertEqual(records[0].raw["location_prompt_attempted"], 1)
         self.assertEqual(backend.resolved_interface_name, "en0")
 
-    def test_scan_skips_prompt_when_python_is_not_an_app(self):
+    def test_scan_skips_prompt_when_identity_cannot_be_authorized(self):
         scan_calls = {"count": 0}
 
         def _fake_scan_networks(interface_obj):
@@ -156,7 +156,9 @@ class BackendScanTests(unittest.TestCase):
         self.patcher.setattr(
             corewlan, "_should_attempt_location_prompt", lambda records: True
         )
-        self.patcher.setattr(corewlan, "interpreter_bundle_id", lambda: "")
+        self.patcher.setattr(
+            identity, "location_identity", lambda: {"problems": ["not-an-app"]}
+        )
         self.patcher.setattr(
             corewlan, "_trigger_location_services_prompt", _fail_prompt
         )

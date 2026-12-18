@@ -196,6 +196,18 @@ class _Collector(object):
         return result["stdout"]
 
 
+def _location_identity(sanitize):
+    from airport_repl.identity import location_identity, scrub_identity
+
+    try:
+        identity = location_identity()
+    except Exception as error:
+        return {"error": str(error)}
+    if sanitize:
+        return scrub_identity(identity, scrub_home)
+    return identity
+
+
 def _host_metadata(run, sanitize, note, airport_executable):
     metadata = {
         "kind": EVIDENCE_KIND,
@@ -211,6 +223,7 @@ def _host_metadata(run, sanitize, note, airport_executable):
             scrub_home(sys.executable) if sanitize else sys.executable
         ),
         "interpreter_bundle_id": interpreter_bundle_id(),
+        "location_identity": _location_identity(sanitize),
         "location_gated": location_gated(),
         "airport_executable": airport_executable,
         "sanitized": bool(sanitize),

@@ -65,8 +65,16 @@ From macOS 13 (BSSIDs) and macOS 14 (SSIDs), CoreWLAN returns blank values
 unless the calling process holds Location Services authorization. Older macOS
 versions are unaffected, and any Python works there.
 
-macOS can only authorize (and prompt) a Python that runs as an **app bundle**.
-Framework builds do: their `bin/python3` relaunches as `Python.app`.
+macOS decides from the **running binary**, not from what the process reports
+about itself. A Python can be authorized only when all three hold:
+
+1. the running binary is an app's main executable
+   (`X.app/Contents/MacOS/…`). Framework builds qualify: their `bin/python3`
+   relaunches as `Python.app`;
+2. it is signed with that app's bundle id as signing identifier (ad-hoc
+   signing is enough);
+3. Location Services can read it: no folder above it may be closed to other
+   users. Home folders are, so an app under `/Users/<you>` never works.
 
 | Python | App bundle | SSID/BSSID on macOS 13+ |
 |---|---|---|
@@ -74,18 +82,19 @@ Framework builds do: their `bin/python3` relaunches as `Python.app`.
 | Homebrew `python@3.x` | `org.python.python` | yes, once allowed |
 | Command Line Tools (`/usr/bin/python3`) | `com.apple.python3` | yes, once allowed |
 | Xcode.app's bundled Python | `com.apple.python3` | BSSIDs stay redacted |
-| uv-managed (python-build-standalone) | none | never; cannot be authorized |
+| uv-managed (python-build-standalone) | none | no, as installed ([details](https://github.com/thewade/pbs734-app-bundle)) |
 
 The signature type is not what decides this: Homebrew's ad-hoc-signed Python
 works because it runs as `Python.app`.
 
-`airport-scan` checks this itself. When a live scan comes back with every
-SSID and BSSID blank, it prints a warning to stderr naming the cause: either
-the Python is not an app, or the app still needs authorization. On an app
-Python it requests authorization through CoreLocation and retries once. Allow
-the prompt for "Python", or enable it under System Settings > Privacy &
-Security > Location Services. On a non-app Python it skips the request, since
-macOS cannot show one.
+`airport-scan` checks all three itself. When a live scan comes back with every
+SSID and BSSID blank, it prints a warning to stderr naming the cause: not an
+app, not signed as the app, unreadable by Location Services, or the app still
+needs authorization. If the checks pass, it requests authorization through
+CoreLocation and retries once. Allow the prompt for "Python", or enable it
+under System Settings > Privacy & Security > Location Services. If a check
+fails, it skips the request, since a grant could not take effect. Evidence
+bundles record the result under `location_identity`.
 
 This project sets `python-preference = "system"` under `[tool.uv]`. `uv run`,
 `uv sync` and `./tools/run_scan.sh` then prefer installed Pythons and fall
@@ -93,8 +102,8 @@ back to uv-managed ones only when no system Python matches. `uvx` and
 `uv tool` ignore project settings, so pass `--no-managed-python` there (or
 set `UV_NO_MANAGED_PYTHON=1`) on macOS 13+.
 
-Check the macOS version, interpreter, signature, authorization and a live
-scan:
+Check the macOS version, the three identity checks, the signature,
+authorization and a live scan:
 
 ```sh
 uv run airport-scan --location-diagnostics
